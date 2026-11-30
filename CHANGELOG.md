@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.0 - 2026-11-30
+
+- When a tool call fails because the account is out of credits, clients that support URL-mode elicitation on protocol revision 2026-07-28 (such as Claude) show the user a top-up link (`https://s1.dev/pricing?utm_source=mcp_topup#pay-as-you-go`) and the call is retried once the user comes back. The user is asked at most once per call; a declined top-up, or a call still short afterwards, returns the usual error. Only the gateway's account-credit 402 starts this, never another 402.
+- The out-of-credits error text, which already carries the gateway's top-up link, now tells the agent to share that link with the user, for clients without URL elicitation.
+
 ## 0.15.0 - 2026-11-26
 
 - `send_feedback` reports carry the account's email next to the signed account, read from the gateway's `GET /feedback/identity`, so the Search1API team can reply. Without a credential, or when the gateway has no email for the account, the report is sent as before.

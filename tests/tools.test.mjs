@@ -1683,7 +1683,10 @@ test("deepcrawl reports start errors, failed tasks and unknown task ids as tool 
   });
   const unpaid = await handleToolCall("deepcrawl", { url: "https://example.com" });
   assert.equal(unpaid.isError, true);
-  assert.equal(unpaid.content[0].text, "Deepcrawl API error: API error: 402 Insufficient credits");
+  assert.match(
+    unpaid.content[0].text,
+    /^Deepcrawl API error: API error: 402 Insufficient credits The user's Search1API account is out of credits/
+  );
 
   // A failed task arrives as HTTP 500 with the task payload.
   stubDeepcrawl(context, {

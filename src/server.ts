@@ -1,4 +1,5 @@
 import {
+  type ClientCapabilities,
   INTERNAL_ERROR,
   McpServer,
   ProtocolError,
@@ -23,6 +24,7 @@ import {
 import { formatError, log } from "./utils.js";
 import { type McpTransport, withClientChannel } from "./client-channel.js";
 import { PACKAGE_VERSION } from "./version.js";
+import { topUpRequest, trackCreditShortfall } from "./topup.js";
 import { SERVER_DESCRIPTION, SERVER_ICONS } from "./branding.js";
 
 export type CredentialProvider = string | (() => string | undefined);
@@ -91,7 +93,7 @@ export function createMcpServer(
         annotations: { ...tool.annotations, title: tool.title },
         _meta: tool._meta,
       },
-      async (args) => {
+      async (args, ctx) => {
         try {
           const bearerCredential =
             typeof credential === "function" ? credential() : credential;
@@ -101,9 +103,27 @@ export function createMcpServer(
           // request's User-Agent stands in.
           const app =
             server.server.getClientVersion()?.name ?? channel.userAgent;
-          return await withClientChannel(
-            { transport: channel.transport, app },
-            () => handleToolCall(tool.name, args, bearerCredential)
+          const { value: result, shortfall } = await trackCreditShortfall(() =>
+            withClientChannel({ transport: channel.transport, app }, () =>
+              handleToolCall(tool.name, args, bearerCredential)
+            )
+          );
+          const envelope = (ctx.mcpReq.envelope ?? {}) as Record<string, unknown>;
+          const protocolVersion = envelope["io.modelcontextprotocol/protocolVersion"];
+          return (
+            topUpRequest(shortfall, {
+              protocolVersion:
+                typeof protocolVersion === "string" ? protocolVersion : undefined,
+              urlElicitation: Boolean(
+                (
+                  (envelope["io.modelcontextprotocol/clientCapabilities"] ??
+                    server.server.getClientCapabilities()) as
+                    | ClientCapabilities
+                    | undefined
+                )?.elicitation?.url
+              ),
+              inputResponses: ctx.mcpReq.inputResponses,
+            }) ?? result
           );
         } catch (error) {
           throw normalizeProtocolError(`handling tool call ${tool.name}`, error);

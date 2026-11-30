@@ -11,6 +11,7 @@
   "files": [
     "build",
     "ui/dist",
+    "skills",
     "assets/icon-square.png",
     "server.json",
     "THIRD_PARTY_NOTICES.md",
@@ -27,7 +28,8 @@
     "start:http": "node build/http.js",
     "sync:manifest": "npm run build && node scripts/sync-lobe-manifest.mjs",
     "sync:versions": "node scripts/sync-versions.mjs",
-    "version": "node scripts/sync-versions.mjs && git add server.json lhm.plugin.json plugin.json .cursor-plugin/plugin.json antigravity-plugin/plugin.json"
+    "version": "node scripts/sync-versions.mjs && git add server.json lhm.plugin.json plugin.json .cursor-plugin/plugin.json antigravity-plugin/plugin.json",
+    "sync:skills": "node scripts/sync-skills.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/node": "^2.0.0",

@@ -25,6 +25,7 @@ import { formatError, log } from "./utils.js";
 import { type McpTransport, withClientChannel } from "./client-channel.js";
 import { PACKAGE_VERSION } from "./version.js";
 import { topUpRequest, trackCreditShortfall } from "./topup.js";
+import { SKILLS } from "./skills.js";
 import { SERVER_DESCRIPTION, SERVER_ICONS } from "./branding.js";
 
 export type CredentialProvider = string | (() => string | undefined);
@@ -211,6 +212,9 @@ export function createMcpServer(
       );
     }
   }
+
+  // Serves skill://search1api/SKILL.md and declares the Skills extension.
+  SKILLS?.attach(server);
 
   return server;
 }

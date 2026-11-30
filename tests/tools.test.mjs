@@ -200,6 +200,8 @@ test("serves the square implementation icon anonymously without credential valid
 
   const card = await (await fetch(new URL("/.well-known/mcp/server-card.json", testServer.url))).json();
   assert.deepEqual(card.icons, EXPECTED_ICONS);
+  assert.equal(card.protocolVersion, "2026-07-28");
+  assert.deepEqual(card.capabilities.extensions, { "io.modelcontextprotocol/skills": {} });
   assert.deepEqual(card.serverInfo.icons, EXPECTED_ICONS);
   const registry = JSON.parse(readFileSync(new URL("../server.json", import.meta.url), "utf8"));
   assert.deepEqual(registry.icons, EXPECTED_ICONS);

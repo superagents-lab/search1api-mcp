@@ -2,6 +2,8 @@
 
 ## 0.16.0 - 2026-11-30
 
+- Serves the Search1API skill over the MCP Skills extension (`io.modelcontextprotocol/skills`) as `skill://search1api/SKILL.md`, so clients that load skills from servers (Claude, Claude Code) get it without installing a plugin. `skills/search1api/SKILL.md` is now the single source: the Claude, Codex and Antigravity plugin copies are generated from it by `npm run sync:skills` and differ only in the client-specific lines, and the tests fail when they drift. The skill now tells agents to give the user the top-up link when credits run out.
+- The server card at `/.well-known/mcp/server-card.json` reports protocol revision `2026-07-28` and the Skills extension.
 - When a tool call fails because the account is out of credits, clients that support URL-mode elicitation on protocol revision 2026-07-28 (such as Claude) show the user a top-up link (`https://s1.dev/pricing?utm_source=mcp_topup#pay-as-you-go`) and the call is retried once the user comes back. The user is asked at most once per call; a declined top-up, or a call still short afterwards, returns the usual error. Only the gateway's account-credit 402 starts this, never another 402.
 - The out-of-credits error text, which already carries the gateway's top-up link, now tells the agent to share that link with the user, for clients without URL elicitation.
 

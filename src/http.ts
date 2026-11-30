@@ -393,9 +393,13 @@ export function createHttpApp(options: HttpAppOptions = {}): Search1ApiHttpApp {
           version: PACKAGE_VERSION,
           icons: SERVER_ICONS,
         },
-        protocolVersion: "2025-06-18",
+        protocolVersion: "2026-07-28",
         transport: { type: "streamable-http", endpoint: MCP_RESOURCE },
-        capabilities: { tools: {} },
+        capabilities: {
+          tools: {},
+          resources: {},
+          extensions: { "io.modelcontextprotocol/skills": {} },
+        },
         authentication: {
           type: "oauth2",
           protectedResourceMetadata: MCP_RESOURCE_METADATA,

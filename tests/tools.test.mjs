@@ -200,6 +200,8 @@ test("serves the square implementation icon anonymously without credential valid
 
   const card = await (await fetch(new URL("/.well-known/mcp/server-card.json", testServer.url))).json();
   assert.deepEqual(card.icons, EXPECTED_ICONS);
+  assert.equal(card.protocolVersion, "2026-07-28");
+  assert.deepEqual(card.capabilities.extensions, { "io.modelcontextprotocol/skills": {} });
   assert.deepEqual(card.serverInfo.icons, EXPECTED_ICONS);
   const registry = JSON.parse(readFileSync(new URL("../server.json", import.meta.url), "utf8"));
   assert.deepEqual(registry.icons, EXPECTED_ICONS);
@@ -1683,7 +1685,10 @@ test("deepcrawl reports start errors, failed tasks and unknown task ids as tool 
   });
   const unpaid = await handleToolCall("deepcrawl", { url: "https://example.com" });
   assert.equal(unpaid.isError, true);
-  assert.equal(unpaid.content[0].text, "Deepcrawl API error: API error: 402 Insufficient credits");
+  assert.match(
+    unpaid.content[0].text,
+    /^Deepcrawl API error: API error: 402 Insufficient credits The user's Search1API account is out of credits/
+  );
 
   // A failed task arrives as HTTP 500 with the task payload.
   stubDeepcrawl(context, {

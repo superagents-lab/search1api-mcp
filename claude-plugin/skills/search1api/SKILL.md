@@ -136,7 +136,8 @@ running task with `task_id` is free. Prefer a few targeted
 - **Authentication required or expired** → ask the user to reconnect
   Search1API from the plugin's **Connectors** tab (in Claude Code, `/mcp`).
 - **Insufficient credits** → tell the user their Search1API credits have run
-  out and stop. Retrying returns the same error.
+  out, give them the top-up link from the error message, and stop. Retrying
+  returns the same error until they top up.
 - **A page can't be read** (blocked, paywalled, or empty) → say which page
   failed and continue with the other sources.
 

@@ -1,6 +1,11 @@
 import { API_KEY, API_CONFIG } from './config.js';
 import { log } from './utils.js';
 import { clientChannelHeaders } from './client-channel.js';
+import {
+  INSUFFICIENT_CREDITS_HINT,
+  isInsufficientCredits,
+  noteInsufficientCredits,
+} from './topup.js';
 
 /**
  * A non-2xx answer from the API. `status` and `body` let a caller tell, for
@@ -76,8 +81,13 @@ async function request<T>(
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       log(`Error response: ${JSON.stringify(errorData, null, 2)}`);
+      const shortfall = response.status === 402 && isInsufficientCredits(errorData);
+      if (shortfall) {
+        noteInsufficientCredits(errorData);
+      }
+      const detail = errorData.message || response.statusText;
       throw new ApiResponseError(
-        `API error: ${response.status} ${errorData.message || response.statusText}`,
+        `API error: ${response.status} ${detail}${shortfall ? ` ${INSUFFICIENT_CREDITS_HINT}` : ''}`,
         response.status,
         errorData
       );

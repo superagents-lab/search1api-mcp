@@ -28,7 +28,9 @@ import { formatError, log } from "./utils.js";
 
 const API_BASE_URL =
   process.env.SEARCH1API_API_URL || "https://api.search1api.com";
-const DEFAULT_AUTHORIZATION_SERVER = "https://clerk.s1.dev";
+// Better Auth on the dashboard origin (replaced Clerk on 2026-12-02). Tokens
+// Clerk issued earlier are still accepted by the API until Clerk is retired.
+const DEFAULT_AUTHORIZATION_SERVER = "https://app.s1.dev/api/auth";
 const OAUTH_DISCOVERY_CACHE_CONTROL = "public, max-age=60, s-maxage=60";
 const OAUTH_SCOPES = ["offline_access"];
 // Public URL of this server's MCP endpoint (RFC 9728 resource). Override

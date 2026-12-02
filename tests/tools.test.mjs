@@ -434,7 +434,7 @@ test("advertises only the minimal OAuth scopes", async (context) => {
   assert.equal(response.status, 200);
   assert.equal(metadata.resource, "https://mcp.search1api.com/mcp");
   assert.deepEqual(metadata.authorization_servers, [
-    "https://clerk.s1.dev",
+    "https://app.s1.dev/api/auth",
   ]);
   assert.equal(
     response.headers.get("cache-control"),

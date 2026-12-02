@@ -161,7 +161,10 @@ environment variable. `mcp.search1api.com` and localhost addresses are allowed
 by default. Browser-based clients that send an `Origin` header must also have
 their trusted origin hostnames added to the comma-separated
 `MCP_ALLOWED_ORIGINS` variable. Requests from server-side MCP clients normally
-omit `Origin` and do not require an entry.
+omit `Origin` and do not require an entry. A deployment at another public
+address sets `MCP_RESOURCE_URL` to its MCP endpoint (for example
+`https://mcp.example.com/mcp`), which OAuth clients bind their tokens to, and
+`OAUTH_AUTHORIZATION_SERVER` to its authorization server's issuer.
 
 ## Tools
 

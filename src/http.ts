@@ -31,12 +31,18 @@ const API_BASE_URL =
 const DEFAULT_AUTHORIZATION_SERVER = "https://clerk.s1.dev";
 const OAUTH_DISCOVERY_CACHE_CONTROL = "public, max-age=60, s-maxage=60";
 const OAUTH_SCOPES = ["offline_access"];
-const MCP_RESOURCE = "https://mcp.search1api.com/mcp";
+// Public URL of this server's MCP endpoint (RFC 9728 resource). Override
+// only for a preview host; clients bind their tokens to it.
+const MCP_RESOURCE = (
+  process.env.MCP_RESOURCE_URL || "https://mcp.search1api.com/mcp"
+).replace(/\/$/, "");
 // Public by design: the OpenAI Platform reads it to verify that we own this
 // host before listing the plugin.
 const OPENAI_APPS_CHALLENGE_TOKEN = "edGbvSAg00ELU99x45v2SjrDPJNLa1gPwjuvlflUJnM";
-const MCP_RESOURCE_METADATA =
-  "https://mcp.search1api.com/.well-known/oauth-protected-resource/mcp";
+const MCP_RESOURCE_METADATA = (() => {
+  const url = new URL(MCP_RESOURCE);
+  return `${url.origin}/.well-known/oauth-protected-resource${url.pathname}`;
+})();
 
 export type AuthenticatedCredential = {
   credential: string;

@@ -443,6 +443,32 @@ test("advertises only the minimal OAuth scopes", async (context) => {
   assert.deepEqual(metadata.scopes_supported, ["offline_access"]);
 });
 
+test("supports an issuer with a path (RFC 8414 path insertion)", async (context) => {
+  const testServer = await startTestHttpServer(undefined, {
+    authorizationServer: "https://app.s1.dev/api/auth",
+  });
+
+  context.after(() => testServer.close());
+
+  const metadataResponse = await fetch(
+    new URL("/.well-known/oauth-protected-resource/mcp", testServer.url)
+  );
+  const metadata = await metadataResponse.json();
+  assert.deepEqual(metadata.authorization_servers, [
+    "https://app.s1.dev/api/auth",
+  ]);
+
+  const redirectResponse = await fetch(
+    new URL("/.well-known/oauth-authorization-server", testServer.url),
+    { redirect: "manual" }
+  );
+  assert.equal(redirectResponse.status, 302);
+  assert.equal(
+    redirectResponse.headers.get("location"),
+    "https://app.s1.dev/.well-known/oauth-authorization-server/api/auth"
+  );
+});
+
 test("supports a coordinated OAuth issuer cutover", async (context) => {
   const testServer = await startTestHttpServer(undefined, {
     authorizationServer: "https://clerk.s1.dev/",
@@ -475,13 +501,12 @@ test("rejects invalid OAuth authorization server origins", () => {
   for (const authorizationServer of [
     "http://clerk.s1.dev",
     "https://user:password@clerk.s1.dev",
-    "https://clerk.s1.dev/oauth",
     "https://clerk.s1.dev?tenant=search1api",
     "https://clerk.s1.dev#oauth",
   ]) {
     assert.throws(
       () => createHttpApp({ authorizationServer }),
-      /must be a valid HTTPS origin/
+      /must be a valid HTTPS issuer/
     );
   }
 });

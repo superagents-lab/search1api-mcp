@@ -31,12 +31,18 @@ const API_BASE_URL =
 const DEFAULT_AUTHORIZATION_SERVER = "https://clerk.s1.dev";
 const OAUTH_DISCOVERY_CACHE_CONTROL = "public, max-age=60, s-maxage=60";
 const OAUTH_SCOPES = ["offline_access"];
-const MCP_RESOURCE = "https://mcp.search1api.com/mcp";
+// Public URL of this server's MCP endpoint (RFC 9728 resource). Override
+// only for a preview host; clients bind their tokens to it.
+const MCP_RESOURCE = (
+  process.env.MCP_RESOURCE_URL || "https://mcp.search1api.com/mcp"
+).replace(/\/$/, "");
 // Public by design: the OpenAI Platform reads it to verify that we own this
 // host before listing the plugin.
 const OPENAI_APPS_CHALLENGE_TOKEN = "edGbvSAg00ELU99x45v2SjrDPJNLa1gPwjuvlflUJnM";
-const MCP_RESOURCE_METADATA =
-  "https://mcp.search1api.com/.well-known/oauth-protected-resource/mcp";
+const MCP_RESOURCE_METADATA = (() => {
+  const url = new URL(MCP_RESOURCE);
+  return `${url.origin}/.well-known/oauth-protected-resource${url.pathname}`;
+})();
 
 export type AuthenticatedCredential = {
   credential: string;
@@ -403,7 +409,8 @@ export function createHttpApp(options: HttpAppOptions = {}): Search1ApiHttpApp {
         authentication: {
           type: "oauth2",
           protectedResourceMetadata: MCP_RESOURCE_METADATA,
-          authorizationServerMetadata: `${authorizationServer}/.well-known/oauth-authorization-server`,
+          authorizationServerMetadata:
+            authorizationServerMetadataUrl(authorizationServer),
           legacyApiKey: {
             supported: true,
             method: "Authorization: Bearer SEARCH1API_KEY",
@@ -417,10 +424,7 @@ export function createHttpApp(options: HttpAppOptions = {}): Search1ApiHttpApp {
   app.get("/.well-known/oauth-authorization-server", (_req, res) => {
     res
       .set("Cache-Control", OAUTH_DISCOVERY_CACHE_CONTROL)
-      .redirect(
-        302,
-        `${authorizationServer}/.well-known/oauth-authorization-server`
-      );
+      .redirect(302, authorizationServerMetadataUrl(authorizationServer));
   });
 
   app.use("/mcp", (req, res, next) => {
@@ -515,23 +519,33 @@ export function createHttpApp(options: HttpAppOptions = {}): Search1ApiHttpApp {
   };
 }
 
+// An issuer is an HTTPS origin, optionally with a path: Clerk's is a bare
+// origin, Better Auth's is `https://app.s1.dev/api/auth` (RFC 8414 section 3.1).
 function normalizeAuthorizationServer(value: string): string {
   const url = new URL(value.trim());
-  const isHttpsOrigin =
+  const isHttpsIssuer =
     url.protocol === "https:" &&
     !url.username &&
     !url.password &&
-    url.pathname === "/" &&
     !url.search &&
-    !url.hash;
+    !url.hash &&
+    !value.includes("?") &&
+    !value.includes("#");
 
-  if (!isHttpsOrigin) {
+  if (!isHttpsIssuer) {
     throw new Error(
-      "OAUTH_AUTHORIZATION_SERVER must be a valid HTTPS origin"
+      "OAUTH_AUTHORIZATION_SERVER must be a valid HTTPS issuer"
     );
   }
 
-  return url.origin;
+  return `${url.origin}${url.pathname.replace(/\/+$/, "")}`;
+}
+
+/** RFC 8414 metadata URL: the well-known segment goes before the issuer path. */
+function authorizationServerMetadataUrl(issuer: string): string {
+  const url = new URL(issuer);
+  const path = url.pathname === "/" ? "" : url.pathname;
+  return `${url.origin}/.well-known/oauth-authorization-server${path}`;
 }
 
 function configuredAllowedHostnames(): string[] {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0 - 2026-12-04
+
+- New `screenshot` tool (`POST /screenshot`, 2 credits per image). A public web page is captured in a real browser: the first screen, the whole page with `full_page`, or one element with `selector`, at a chosen window size and color scheme. An X (Twitter) post link is drawn as a post card with the author, text, photos or video poster, quoted post and counts; `background` and `show_metrics` style it. The tool returns the image as MCP image content (WebP by default) plus `structuredContent` with the URL, kind (`page` or `x_post`), content type, size and request id.
+
 ## 0.16.0 - 2026-11-30
 
 - Serves the Search1API skill over the MCP Skills extension (`io.modelcontextprotocol/skills`) as `skill://search1api/SKILL.md`, so clients that load skills from servers (Claude, Claude Code) get it without installing a plugin. `skills/search1api/SKILL.md` is now the single source: the Claude, Codex and Antigravity plugin copies are generated from it by `npm run sync:skills` and differ only in the client-specific lines, and the tests fail when they drift. The skill now tells agents to give the user the top-up link when credits run out.

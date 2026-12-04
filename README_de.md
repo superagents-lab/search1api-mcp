@@ -258,6 +258,20 @@ Das Tool wartet bis zu etwa 45 Sekunden. Läuft der Crawl dann noch, liefert es 
 | `type` | Nein | sitemap | `sitemap` nutzt die Sitemap der Website oder, wenn keine existiert, die Links der Startseite; `all` nutzt alle von der Start-URL aus gefundenen Links |
 | `task_id` | Nein | - | `task_id` eines noch laufenden Crawls; fragt nur dessen Status ab, die übrigen Parameter werden ignoriert |
 
+### screenshot
+Erstellt einen Screenshot einer öffentlichen Webseite oder macht aus einem X-(Twitter-)Post-Link ein sauberes Bild des Posts. Eine Seite wird in einem echten Browser aufgenommen: standardmäßig der erste Bildschirm, mit `full_page` die ganze Seite oder mit `selector` ein einzelnes Element. Ein `/status/`-Link von `x.com` oder `twitter.com` wird als Post-Karte mit Autor, Text, Fotos oder Video-Vorschaubild, zitiertem Post und Zählern gezeichnet, optional auf einem Hintergrund. Das Tool liefert das Bild selbst sowie `structuredContent` mit `url`, `kind` (`page` oder `x_post`), `content_type`, `bytes` und `request_id`. Kostet 2 Credits pro Bild.
+
+| Parameter | Pflicht | Standard | Beschreibung |
+|-----------|---------|----------|--------------|
+| `url` | Ja | - | Aufzunehmende Seite oder ein X-Post-Link |
+| `full_page` | Nein | false | Die ganze scrollbare Seite aufnehmen (nur Seiten) |
+| `selector` | Nein | - | CSS-Selektor eines einzelnen Elements (nur Seiten, nicht mit `full_page`) |
+| `width` / `height` | Nein | 1440 / 900 | Größe des Browserfensters (nur Seiten) |
+| `color_scheme` | Nein | light | `light` oder `dark`: Farbschema der Seite bzw. Theme der Post-Karte |
+| `format` | Nein | webp | `webp`, `jpeg` oder `png` |
+| `background` | Nein | none | Hintergrund um eine Post-Karte: `none`, `light`, `dark`, `sunset`, `ocean`, `forest`, `candy` (nur X-Posts) |
+| `show_metrics` | Nein | true | Antworten, Reposts, Likes und Aufrufe auf der Post-Karte zeigen (nur X-Posts) |
+
 ### send_feedback
 Meldet dem Search1API-Team ein falsches, leeres oder unvollständiges Ergebnis, einen Fehler, den Sie nicht beheben konnten, eine Dokumentation, die nicht zum Verhalten passte, oder eine fehlende Funktion. Kostenlos; es werden keine Credits verbraucht. Verfügt der Server über Search1API-Zugangsdaten, wird die Meldung mit diesem Konto und dessen E-Mail-Adresse verknüpft, damit das Team nachfassen kann. Geben Sie keine Zugangsdaten oder privaten Daten an.
 
@@ -277,6 +291,7 @@ Meldet dem Search1API-Team ein falsches, leeres oder unvollständiges Ergebnis, 
 ## Versionsverlauf
 
 - v0.11.0: Neues Tool `deepcrawl`, das bis zu 50 Seiten einer Website in einem Task liest (20 Credits pro Task; die Abfrage eines laufenden Tasks ist kostenlos)
+- v0.17.0: Neues Tool `screenshot`: nimmt eine Webseite auf oder macht aus einem X-Post-Link ein Bild der Post-Karte (2 Credits pro Bild)
 - v0.13.0: Neues Tool `query_dataset`, das aus geprüften Faktendatensätzen antwortet, zuerst zum Gameplay von GTA 6 (1 Credit pro beantworteter Frage)
 - v0.10.0: Neues Tool `maps` für die Ortssuche auf Google Maps (3 Credits pro Seite mit bis zu 20 Orten)
 - v0.7.0: Neues Tool `ask` für agentische Suche. `search` ergänzt die Suchmaschinen `bingcn`, `yandex` und `grokipedia` sowie einen Parameter `page`; `search` und `news` akzeptieren `time_range: "week"` und reichen `published_date` sowie GitHub- und Hacker-News-Felder in den Ergebnis-`metadata` durch

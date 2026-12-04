@@ -261,6 +261,20 @@ The tool waits up to about 45 seconds. If the crawl is still running, it returns
 | `type` | No | sitemap | `sitemap` uses the site's sitemap, or the links on the start page when it has none; `all` uses every link discovered from the start URL |
 | `task_id` | No | - | `task_id` of a crawl that was still running; only checks its status, and the other parameters are ignored |
 
+### screenshot
+Take a screenshot of a public web page, or turn an X (Twitter) post link into a clean image of the post. A page is captured in a real browser: the first screen by default, the whole page with `full_page`, or one element with `selector`. An `x.com` or `twitter.com` `/status/` link is drawn as a post card with the author, text, photos or video poster, quoted post and counts, on an optional background. The tool returns the image itself plus `structuredContent` with `url`, `kind` (`page` or `x_post`), `content_type`, `bytes` and `request_id`. Costs 2 credits per image.
+
+| Parameter | Required | Default | Description |
+|-----------|----------|---------|-------------|
+| `url` | Yes | - | Page to capture, or an X post link |
+| `full_page` | No | false | Capture the whole scrollable page (pages only) |
+| `selector` | No | - | CSS selector of one element to capture (pages only, not with `full_page`) |
+| `width` / `height` | No | 1440 / 900 | Browser window size (pages only) |
+| `color_scheme` | No | light | `light` or `dark`: the page's color scheme, or the post card's theme |
+| `format` | No | webp | `webp`, `jpeg` or `png` |
+| `background` | No | none | Background around a post card: `none`, `light`, `dark`, `sunset`, `ocean`, `forest`, `candy` (X posts only) |
+| `show_metrics` | No | true | Show reply, repost, like and view counts on a post card (X posts only) |
+
 ### send_feedback
 Report a wrong, empty or incomplete result, an error you could not resolve, documentation that did not match behavior, or a missing capability to the Search1API team. Free; it spends no credits. When the server has a Search1API credential, the report is linked to that account, with the account's email, so the team can follow up. Do not include credentials or private data.
 
@@ -280,6 +294,7 @@ Report a wrong, empty or incomplete result, an error you could not resolve, docu
 ## Version History
 
 - v0.11.0: New `deepcrawl` tool to read up to 50 pages of one site in a single task (20 credits per task; checking a running task is free)
+- v0.17.0: New `screenshot` tool: capture a web page, or turn an X post link into a post card image (2 credits per image)
 - v0.13.0: New `query_dataset` tool that answers from verified fact datasets, starting with GTA 6 gameplay (1 credit per answered question)
 - v0.10.0: New `maps` tool for Google Maps place search (3 credits per page of up to 20 places)
 - v0.7.0: New `ask` tool for agentic search. `search` adds the `bingcn`, `yandex`, and `grokipedia` engines and a `page` parameter; `search` and `news` accept `time_range: "week"` and pass `published_date`, GitHub, and Hacker News fields through in result `metadata`

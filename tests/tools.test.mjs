@@ -53,6 +53,7 @@ const EXPECTED_TOOLS = [
   "maps",
   "query_dataset",
   "deepcrawl",
+  "screenshot",
   "render_results",
 ];
 const EXPECTED_SERVED_TOOLS = [...EXPECTED_TOOLS, "send_feedback"];
@@ -1955,3 +1956,93 @@ for (const mode of [{ pin: "2026-07-28" }, "legacy"]) {
     }
   });
 }
+
+function stubImageFetch(context, { status = 200, contentType = "image/webp", body } = {}) {
+  const calls = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: String(url), body: JSON.parse(init.body) });
+    if (status !== 200) {
+      return new Response(JSON.stringify(body ?? { message: "Screenshot failed" }), {
+        status,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+    return new Response(new Uint8Array([1, 2, 3, 4]), {
+      headers: { "Content-Type": contentType, "X-Request-Id": "req_1" },
+    });
+  };
+  context.after(() => {
+    globalThis.fetch = original;
+  });
+  return calls;
+}
+
+test("screenshot returns a page capture as an image with page options", async (context) => {
+  const calls = stubImageFetch(context);
+  const result = await handleToolCall("screenshot", {
+    url: "https://example.com",
+    full_page: true,
+    width: 1280,
+    color_scheme: "dark",
+  });
+
+  assert.equal(calls[0].url, "https://api.search1api.com/screenshot");
+  assert.deepEqual(calls[0].body, {
+    url: "https://example.com",
+    format: "webp",
+    quality: 80,
+    color_scheme: "dark",
+    full_page: true,
+    viewport: { width: 1280 },
+  });
+  assert.equal(result.isError, undefined);
+  assert.deepEqual(result.content[0], { type: "image", data: "AQIDBA==", mimeType: "image/webp" });
+  assert.deepEqual(result.structuredContent, {
+    url: "https://example.com",
+    kind: "page",
+    content_type: "image/webp",
+    bytes: 4,
+    request_id: "req_1",
+  });
+});
+
+test("screenshot sends X post options and leaves page options out", async (context) => {
+  const calls = stubImageFetch(context, { contentType: "image/png" });
+  const result = await handleToolCall("screenshot", {
+    url: "https://x.com/jack/status/20",
+    format: "png",
+    background: "ocean",
+    show_metrics: false,
+    full_page: true,
+  });
+
+  assert.deepEqual(calls[0].body, {
+    url: "https://x.com/jack/status/20",
+    format: "png",
+    tweet: { background: "ocean", show_metrics: false },
+  });
+  assert.equal(result.structuredContent.kind, "x_post");
+});
+
+test("screenshot reports API errors as tool errors", async (context) => {
+  stubImageFetch(context, { status: 422, body: { message: "Rendered image is too large" } });
+  const result = await handleToolCall("screenshot", { url: "https://example.com" });
+  assert.equal(result.isError, true);
+  assert.match(result.content[0].text, /Rendered image is too large/);
+});
+
+test("screenshot rejects invalid arguments before making an API request", async () => {
+  for (const args of [
+    {},
+    { url: "ftp://example.com" },
+    { url: "https://example.com", full_page: true, selector: "#main" },
+    { url: "https://example.com", width: 100 },
+    { url: "https://x.com/a/status/1", background: "rainbow" },
+  ]) {
+    await assert.rejects(
+      handleToolCall("screenshot", args),
+      (error) => error instanceof ProtocolError && error.code === INVALID_PARAMS
+    );
+  }
+});

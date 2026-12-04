@@ -52,6 +52,7 @@ export const API_CONFIG = {
     ASK: '/ask',
     MAPS: '/maps',
     DATASET: '/dataset',
+    SCREENSHOT: '/screenshot',
     DEEPCRAWL: '/deepcrawl',
     DEEPCRAWL_STATUS: '/deepcrawl/status'
   }

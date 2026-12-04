@@ -556,3 +556,78 @@ export function isValidDatasetQueryArgs(args: unknown): args is DatasetQueryArgs
   }
   return true;
 }
+
+export const SCREENSHOT_BACKGROUNDS = [
+  'none',
+  'light',
+  'dark',
+  'sunset',
+  'ocean',
+  'forest',
+  'candy',
+] as const;
+
+export interface ScreenshotArgs {
+  url: string;
+  full_page?: boolean;
+  selector?: string;
+  width?: number;
+  height?: number;
+  color_scheme?: 'light' | 'dark';
+  format?: 'png' | 'jpeg' | 'webp';
+  background?: (typeof SCREENSHOT_BACKGROUNDS)[number];
+  show_metrics?: boolean;
+}
+
+/** X (Twitter) post links, which /screenshot draws as a post card. */
+export const X_POST_URL =
+  /^https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/(?:[A-Za-z0-9_]{1,15}|i(?:\/web)?)\/status(?:es)?\/\d{1,25}(?:[/?#]|$)/i;
+
+export function isValidScreenshotArgs(args: unknown): args is ScreenshotArgs {
+  if (typeof args !== 'object' || args === null) {
+    return false;
+  }
+  const {
+    url, full_page, selector, width, height, color_scheme, format, background, show_metrics,
+  } = args as ScreenshotArgs;
+
+  if (typeof url !== 'string' || url.length > 4096) {
+    return false;
+  }
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return false;
+    }
+  } catch {
+    return false;
+  }
+  if (full_page !== undefined && typeof full_page !== 'boolean') {
+    return false;
+  }
+  if (selector !== undefined && (typeof selector !== 'string' || selector.trim().length === 0 || selector.length > 500)) {
+    return false;
+  }
+  if (full_page && selector !== undefined) {
+    return false;
+  }
+  if (width !== undefined && !(Number.isInteger(width) && isNumberInRange(width, 320, 2560))) {
+    return false;
+  }
+  if (height !== undefined && !(Number.isInteger(height) && isNumberInRange(height, 200, 1440))) {
+    return false;
+  }
+  if (color_scheme !== undefined && color_scheme !== 'light' && color_scheme !== 'dark') {
+    return false;
+  }
+  if (format !== undefined && !['png', 'jpeg', 'webp'].includes(format)) {
+    return false;
+  }
+  if (background !== undefined && !(SCREENSHOT_BACKGROUNDS as readonly string[]).includes(background)) {
+    return false;
+  }
+  if (show_metrics !== undefined && typeof show_metrics !== 'boolean') {
+    return false;
+  }
+  return true;
+}

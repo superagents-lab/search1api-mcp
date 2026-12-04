@@ -508,6 +508,93 @@ export const QUERY_DATASET_TOOL: OAuthTool = {
   },
 };
 
+// Screenshot tool definition
+export const SCREENSHOT_TOOL: OAuthTool = {
+  name: "screenshot",
+  title: "Screenshot a page or X post",
+  description:
+    "Take a screenshot of a public web page, or turn an X (Twitter) post link into a clean image of the post, when the user wants to see how a page looks or needs an image of a post to share or embed. A page is captured in a real browser (viewport by default, the whole page with full_page, or one element with selector). An x.com or twitter.com /status/ link is drawn as a post card with the author, text, photos or video poster, quoted post and counts, on an optional background. Returns the image itself. Costs 2 credits per image; use crawl to read a page's text.",
+  ...AUTHENTICATED_READ_ONLY_WEB,
+  inputSchema: {
+    type: "object",
+    properties: {
+      url: {
+        type: "string",
+        format: "uri",
+        description: "Public page to capture, or an X post link such as https://x.com/user/status/123",
+      },
+      full_page: {
+        type: "boolean",
+        description: "Capture the whole scrollable page instead of the first screen; pages only",
+        default: false,
+      },
+      selector: {
+        type: "string",
+        maxLength: 500,
+        description: "CSS selector of one element to capture instead of the screen; pages only, not with full_page",
+      },
+      width: {
+        type: "integer",
+        minimum: 320,
+        maximum: 2560,
+        description: "Browser window width in pixels; pages only",
+        default: 1440,
+      },
+      height: {
+        type: "integer",
+        minimum: 200,
+        maximum: 1440,
+        description: "Browser window height in pixels; pages only",
+        default: 900,
+      },
+      color_scheme: {
+        type: "string",
+        enum: ["light", "dark"],
+        description: "Light or dark: the page's preferred color scheme, or the post card's theme",
+        default: "light",
+      },
+      format: {
+        type: "string",
+        enum: ["webp", "jpeg", "png"],
+        description: "Image format; png is lossless and larger",
+        default: "webp",
+      },
+      background: {
+        type: "string",
+        enum: ["none", "light", "dark", "sunset", "ocean", "forest", "candy"],
+        description: "Background around an X post card; none returns the card alone. X posts only",
+        default: "none",
+      },
+      show_metrics: {
+        type: "boolean",
+        description: "Show reply, repost, like and view counts on an X post card. X posts only",
+        default: true,
+      },
+    },
+    required: ["url"],
+  },
+  outputSchema: {
+    type: "object",
+    properties: {
+      url: { type: "string", description: "The URL that was captured" },
+      kind: {
+        type: "string",
+        enum: ["page", "x_post"],
+        description: "page for a browser capture, x_post for a post card",
+      },
+      content_type: { type: "string", description: "Image MIME type, such as image/webp" },
+      bytes: { type: "integer", description: "Image size in bytes" },
+      request_id: { type: "string", description: "API request id, for feedback about a bad capture" },
+    },
+    required: ["url", "kind", "content_type", "bytes"],
+  },
+  _meta: {
+    ...AUTHENTICATED_READ_ONLY_WEB._meta,
+    "openai/toolInvocation/invoking": "Taking a screenshot…",
+    "openai/toolInvocation/invoked": "Screenshot ready",
+  },
+};
+
 const DEEPCRAWL_PATH_RULES = {
   type: "array",
   maxItems: 20,
@@ -650,5 +737,6 @@ export const ALL_TOOLS = [
   MAPS_TOOL,
   QUERY_DATASET_TOOL,
   DEEPCRAWL_TOOL,
+  SCREENSHOT_TOOL,
   RENDER_RESULTS_TOOL,
 ];

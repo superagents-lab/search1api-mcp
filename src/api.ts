@@ -42,12 +42,48 @@ export async function makeGetRequest<T>(endpoint: string, apiKey?: string): Prom
   return request<T>('GET', endpoint, undefined, apiKey);
 }
 
+/** Image bytes from an endpoint that answers with a file, such as /screenshot. */
+export interface BinaryResponse {
+  bytes: Uint8Array;
+  contentType: string;
+  requestId?: string;
+}
+
+/**
+ * POST to an endpoint that answers with a file instead of JSON, with the same
+ * credential and error handling as makeRequest.
+ */
+export async function makeBinaryRequest(
+  endpoint: string,
+  data: any,
+  apiKey?: string
+): Promise<BinaryResponse> {
+  const response = await send('POST', endpoint, data, apiKey);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  return {
+    bytes,
+    contentType: response.headers.get('content-type')?.split(';')[0] ?? 'application/octet-stream',
+    requestId: response.headers.get('x-request-id') ?? undefined,
+  };
+}
+
 async function request<T>(
   method: 'GET' | 'POST',
   endpoint: string,
   data: any,
   apiKey?: string
 ): Promise<T> {
+  const response = await send(method, endpoint, data, apiKey);
+  return (await response.json()) as T;
+}
+
+/** Sends a request and returns the response once it is known to be 2xx. */
+async function send(
+  method: 'GET' | 'POST',
+  endpoint: string,
+  data: any,
+  apiKey?: string
+): Promise<Response> {
   const key = apiKey || API_KEY;
   if (!key) {
     throw new Error("API key is required. Provide SEARCH1API_KEY or pass apiKey explicitly.");
@@ -93,11 +129,10 @@ async function request<T>(
       );
     }
 
-    const result = await response.json();
     const duration = Date.now() - startTime;
     log(`API request to ${endpoint} completed in ${duration}ms`);
 
-    return result;
+    return response;
   } catch (error) {
     const duration = Date.now() - startTime;
     log(`API request to ${endpoint} failed after ${duration}ms:`, error);

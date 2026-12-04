@@ -254,6 +254,20 @@ npx skills add superagents-lab/search1api-cli
 | `type` | 否 | sitemap | `sitemap` 使用网站的站点地图，没有站点地图时使用起始页上的链接；`all` 使用从起始 URL 发现的所有链接 |
 | `task_id` | 否 | - | 仍在运行的抓取任务的 `task_id`；只查询状态，其他参数会被忽略 |
 
+### screenshot
+给公开网页截图，或把 X（Twitter）帖子链接生成干净的推文图片。网页在真实浏览器中截取：默认截首屏，`full_page` 截整页，`selector` 截单个元素。`x.com` 或 `twitter.com` 的 `/status/` 链接会生成推文卡片，包含作者、正文、图片或视频封面、引用帖子和互动数，可选背景。工具直接返回图片，`structuredContent` 中带 `url`、`kind`（`page` 或 `x_post`）、`content_type`、`bytes` 和 `request_id`。每张图片 2 积分。
+
+| 参数 | 必填 | 默认值 | 说明 |
+|------|------|--------|------|
+| `url` | 是 | - | 要截图的网页，或 X 帖子链接 |
+| `full_page` | 否 | false | 截取整个可滚动页面（仅网页） |
+| `selector` | 否 | - | 只截取该 CSS 选择器对应的元素（仅网页，不能与 `full_page` 同用） |
+| `width` / `height` | 否 | 1440 / 900 | 浏览器窗口尺寸（仅网页） |
+| `color_scheme` | 否 | light | `light` 或 `dark`：网页的配色，或推文卡片的主题 |
+| `format` | 否 | webp | `webp`、`jpeg` 或 `png` |
+| `background` | 否 | none | 推文卡片背景：`none`、`light`、`dark`、`sunset`、`ocean`、`forest`、`candy`（仅 X 帖子） |
+| `show_metrics` | 否 | true | 推文卡片是否显示回复、转发、点赞和浏览数（仅 X 帖子） |
+
 ### send_feedback
 向 Search1API 团队反馈问题：结果错误、为空或不完整，无法解决的报错，文档与实际行为不符，或缺少的能力。免费，不消耗积分。服务端有 Search1API 凭证时，反馈会关联到对应账号并附上账号邮箱，方便团队跟进。请勿包含凭证或隐私数据。
 
@@ -273,6 +287,7 @@ npx skills add superagents-lab/search1api-cli
 ## 版本历史
 
 - v0.11.0: 新增 `deepcrawl` 工具，一次任务读取同一网站最多 50 个页面（每个任务 20 积分，查询运行中的任务免费）
+- v0.17.0: 新增 `screenshot` 工具，给网页截图，或把 X 帖子链接生成推文卡片图片（每张 2 积分）
 - v0.13.0: 新增 `query_dataset` 工具，从核实过的事实数据集回答问题，首个数据集为 GTA 6 玩法（有答案时每次 1 积分）
 - v0.10.0: 新增 `maps` 工具，搜索 Google Maps 地点（每页最多 20 个地点，3 积分）
 - v0.7.0: 新增智能搜索工具 `ask`。`search` 新增 `bingcn`、`yandex`、`grokipedia` 引擎和 `page` 参数；`search` 与 `news` 支持 `time_range: "week"`，并在结果 `metadata` 中透传 `published_date` 以及 GitHub、Hacker News 字段

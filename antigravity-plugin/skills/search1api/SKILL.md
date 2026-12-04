@@ -25,6 +25,7 @@ an earlier server version. The host may prefix their names
 | Read a page the user shared, or the full page behind a result | `crawl` |
 | Read many pages of one site, such as a documentation section | `deepcrawl` |
 | Explore the links on a site or page | `sitemap` |
+| See how a page looks, or get an image of an X post | `screenshot` |
 | See what is popular right now on GitHub or Hacker News | `trending` |
 | Display selected existing sources | `render_results` |
 
@@ -53,6 +54,10 @@ can register at https://s1.dev.
   `query_dataset` first. Cite the facts' sources and mention when a fact is
   contested. If `found` is false, say the dataset has no answer and use
   `search` instead.
+- The user wants to see how a page looks, or an image of an X (Twitter) post
+  to share or embed → `screenshot` with that URL. X post links come back as
+  a post card; `background` and `show_metrics` style it. Use `crawl`, not
+  `screenshot`, to read what a page says.
 
 ## Choose engines and compare sources
 
@@ -117,7 +122,7 @@ Each `search` or `news` call costs 1 credit, plus 1 per page when
 credits. Each `maps` call costs 3 credits per page of up to 20 places. Each
 `query_dataset` call costs 1 credit when `found` is true and nothing otherwise. Each
 `deepcrawl` task costs 20 credits however many pages it reads; checking a
-running task with `task_id` is free. Prefer a few targeted
+running task with `task_id` is free. Each `screenshot` costs 2 credits. Prefer a few targeted
 `crawl` calls on the best results over a large `crawl_results` value.
 
 ## Answer with sources

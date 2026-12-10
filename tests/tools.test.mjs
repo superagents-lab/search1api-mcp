@@ -1378,6 +1378,75 @@ test("maps forwards location and paging and returns places as citable results", 
   });
 });
 
+test("crawl sends highlights and returns the passages as text", async (context) => {
+  const calls = stubFetch(context, {
+    crawlParameters: { url: "https://example.com/pricing" },
+    results: {
+      title: "Pricing",
+      link: "https://example.com/pricing",
+      highlights: ["Team: $20 per seat.", "Billed yearly."],
+    },
+  });
+
+  const result = await handleToolCall("crawl", {
+    url: "https://example.com/pricing",
+    highlights: "team plan price",
+  });
+
+  assert.equal(calls[0].url, "https://api.search1api.com/crawl");
+  assert.deepEqual(calls[0].body, {
+    url: "https://example.com/pricing",
+    highlights: { query: "team plan price" },
+  });
+  assert.deepEqual(result.structuredContent.result, {
+    id: "https://example.com/pricing",
+    title: "Pricing",
+    url: "https://example.com/pricing",
+    text: "Team: $20 per seat.\n\nBilled yearly.",
+    highlights: ["Team: $20 per seat.", "Billed yearly."],
+    metadata: { source: "search1api" },
+  });
+});
+
+test("crawl keeps the whole page in text with include_content or a highlights error", async (context) => {
+  const calls = stubFetch(context, {
+    crawlParameters: { url: "https://example.com/a" },
+    results: {
+      title: "A",
+      link: "https://example.com/a",
+      content: "# A\n\nWhole page",
+      highlights_error: "page too short",
+    },
+  });
+
+  const result = await handleToolCall("crawl", {
+    url: "https://example.com/a",
+    highlights: "anything",
+    include_content: true,
+  });
+
+  assert.deepEqual(calls[0].body, {
+    url: "https://example.com/a",
+    highlights: { query: "anything", include_content: true },
+  });
+  assert.equal(result.structuredContent.result.text, "# A\n\nWhole page");
+  assert.equal(result.structuredContent.result.highlights, undefined);
+  assert.equal(result.structuredContent.result.metadata.highlights_error, "page too short");
+});
+
+test("crawl rejects invalid highlights before making an API request", async () => {
+  for (const args of [
+    { url: "https://example.com", highlights: "  " },
+    { url: "https://example.com", highlights: "x".repeat(1001) },
+    { url: "https://example.com", highlights: "q", include_content: "yes" },
+  ]) {
+    await assert.rejects(
+      handleToolCall("crawl", args),
+      (error) => error instanceof ProtocolError && error.code === INVALID_PARAMS
+    );
+  }
+});
+
 test("maps rejects invalid arguments before making an API request", async () => {
   for (const args of [
     { query: "  " },

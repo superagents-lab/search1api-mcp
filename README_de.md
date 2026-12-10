@@ -200,6 +200,8 @@ Extrahiert den Inhalt einer URL.
 | Parameter | Erforderlich | Beschreibung |
 |-----------|----------|-------------|
 | `url` | Ja | Abzurufende URL |
+| `highlights` | Nein | Was Sie auf der Seite suchen. Liefert nur die passenden Abschnitte wörtlich und in Seitenreihenfolge in `highlights` (verbunden in `text`) statt der ganzen Seite. +2 Credits pro Seite, nur wenn geliefert |
+| `include_content` | Nein | Mit `highlights` zusätzlich die ganze Seite in `text` |
 
 ### sitemap
 Ruft alle zugehörigen Links einer URL ab.

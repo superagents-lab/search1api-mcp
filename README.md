@@ -277,6 +277,89 @@ Take a screenshot of a public web page, or turn an X (Twitter) post link into a 
 | `background` | No | none | Background around a post card: `none`, `light`, `dark`, `sunset`, `ocean`, `forest`, `candy` (X posts only) |
 | `show_metrics` | No | true | Show reply, repost, like and view counts on a post card (X posts only) |
 
+### social
+Get structured data from social media platforms: X, Instagram, Facebook, TikTok, YouTube and Reddit. Pick a `platform` and one of its endpoints, and pass the parameter that endpoint needs. The tool returns the API's JSON: `success`, `platform`, `endpoint`, `data` (the object under its own key, such as `profile`, `post` or `video`, or `items` for a list), `pagination` (`next_cursor`, `has_more`) on list endpoints, `credits_used` and `request_id`. Fields are snake_case, counts are integers, `created_at` is ISO 8601 UTC, and unknown fields are left out. Costs 1 credit per call and 3 for any `instagram` call; nothing is charged for an error or an empty list.
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `platform` | Yes | x, instagram, facebook, tiktok, youtube, reddit |
+| `endpoint` | Yes | One of the platform's endpoints from the table below |
+| `handle` | No | Account handle or username, with or without a leading @; the page username for facebook. On tiktok `video` it is the author's username and only goes with `id` |
+| `url` | No | Public URL of the profile, page, post, video, channel, subreddit or thread; full URLs, not short links |
+| `id` | No | The platform's id of the object: an X post id, an Instagram shortcode, a numeric Facebook page id, a TikTok video id, or a YouTube video or channel id |
+| `query` | No | Keywords, for a search endpoint |
+| `cursor` | No | `pagination.next_cursor` of the previous page, to get the next one. On youtube `video/comments`, a comment's `replies_cursor` lists its replies |
+| `sort` | No | Result order. x `search`: `latest` (default), `top`. reddit `search`: `relevance` (default), `hot`, `top`, `new`, `comments`. reddit `subreddit`: `hot` (default), `new`, `top`, `rising`. reddit `post/comments`: `best` (default), `top`, `new`, `controversial`, `old`, `qa` |
+| `time` | No | Time window. youtube `search`: `day`, `week`, `month`, `year`. reddit `search` and `subreddit`: `hour`, `day`, `week`, `month`, `year`, `all`, applied to `sort` `top` |
+| `language` | No | Transcript language code, such as en (the default), for youtube `video/transcript` |
+| `name` | No | Subreddit name, with or without `r/`, for reddit `subreddit` |
+
+An endpoint needs one of the parameters in its "Needs" column. Asking a platform for an endpoint it does not have returns an error that lists its endpoints, without calling the API.
+
+| Platform | Endpoint | Needs | Optional |
+|----------|----------|-------|----------|
+| `x` | `search` | `query` | `sort`, `cursor` |
+| `x` | `profile` | `handle` or `url` | - |
+| `x` | `user/posts` | `handle` or `url` | `cursor` |
+| `x` | `post` | `url` or `id` | - |
+| `x` | `post/replies` | `url` or `id` | `cursor` |
+| `x` | `post/thread` | `url` or `id` | - |
+| `instagram` | `profile` | `handle` or `url` | - |
+| `instagram` | `user/posts` | `handle` or `url` | `cursor` |
+| `instagram` | `post` | `url` or `id` | - |
+| `instagram` | `post/comments` | `url` or `id` | - |
+| `facebook` | `profile` | `url` or `id` or `handle` | - |
+| `facebook` | `profile/posts` | `url` or `id` or `handle` | `cursor` |
+| `tiktok` | `profile` | `handle` or `url` | - |
+| `tiktok` | `video` | `url` or `id` | `handle` |
+| `youtube` | `search` | `query` | `time` |
+| `youtube` | `channel` | `handle` or `url` or `id` | - |
+| `youtube` | `video` | `url` or `id` | - |
+| `youtube` | `video/transcript` | `url` or `id` | `language` |
+| `youtube` | `video/comments` | `url` or `id` | `cursor` |
+| `reddit` | `search` | `query` | `sort`, `time`, `cursor` |
+| `reddit` | `subreddit` | `name` or `url` | `sort`, `time`, `cursor` |
+| `reddit` | `post` | `url` | - |
+| `reddit` | `post/comments` | `url` | `sort`, `cursor` |
+
+### ecommerce
+Get structured product data from e-commerce sites: Amazon, Walmart, eBay, Etsy, Flipkart, Myntra, Google Shopping and Wayfair. Pick a `platform` and one of its endpoints, and pass the parameter that endpoint needs. The tool returns the API's JSON: `success`, `platform`, `endpoint`, `data` (`product` for a product, or `items` for search results, offers, reviews and other lists), `pagination` (`next_cursor`, `has_more`) on list endpoints, `credits_used` and `request_id`. A product carries its title, brand, price (`amount`, `currency`, `raw`), rating, review count, images, availability, seller, features and variants when the site shows them. Costs 1 credit per call and 2 for `google_shopping` search; nothing is charged for an error or an empty list.
+
+| Parameter | Required | Default | Description |
+|-----------|----------|---------|-------------|
+| `platform` | Yes | - | amazon, walmart, ebay, etsy, flipkart, myntra, google_shopping, wayfair |
+| `endpoint` | Yes | - | One of the platform's endpoints from the table below |
+| `url` | No | - | Public URL of the product page; of a search result page of the site, for a search endpoint that lists `url`; or of an Amazon ranking page, for `bestsellers`. Full URLs, not short links |
+| `id` | No | - | The site's product id: an Amazon ASIN, a Walmart or eBay item number, or an Etsy listing id |
+| `query` | No | - | Keywords to search for, or the text to complete for `search/suggestions` |
+| `country` | No | us, or the site a `url` names | Two-letter country code. amazon marketplace: us, gb, ca, de, fr, it, es, nl, be, se, pl, tr, jp, in, au, mx, br, ae, sa, eg. ebay site: us, uk, de, fr, it, es, au, ca, ie, at, ch, nl, be, pl, hk, sg, my, ph. google_shopping: the shopper's country |
+| `language` | No | - | Language code of the results, such as en or de, for google_shopping `search` |
+| `page` | No | 1 | Results page; each page is a separate call. `pagination.next_cursor` of a result is the next page number |
+| `sort` | No | relevance | Result order. amazon `search`: `relevance`, `price_asc`, `price_desc`, `rating`, `newest`, `best_sellers`. walmart `product/reviews`: `relevance`, `newest` |
+| `category` | No | - | Category to rank, for amazon `bestsellers`: a department id such as `electronics`, a category node id, or `department/node` such as `electronics/172541` |
+| `type` | No | bestsellers | Ranking to list, for amazon `bestsellers`: `bestsellers`, `new_releases`, `movers_and_shakers`, `most_wished_for`, `most_gifted` |
+
+| Platform | Endpoint | Needs | Optional |
+|----------|----------|-------|----------|
+| `amazon` | `search` | `query` | `country`, `page`, `sort` |
+| `amazon` | `search/suggestions` | `query` | - |
+| `amazon` | `product` | `url` or `id` | `country` |
+| `amazon` | `product/offers` | `url` or `id` | `country` |
+| `amazon` | `bestsellers` | `category` or `url` | `country`, `type`, `page` |
+| `walmart` | `search` | `query` or `url` | `page` |
+| `walmart` | `product` | `url` or `id` | - |
+| `walmart` | `product/reviews` | `url` or `id` | `page`, `sort` |
+| `ebay` | `search` | `query` or `url` | `page`, `country` |
+| `ebay` | `product` | `url` or `id` | `country` |
+| `etsy` | `search` | `query` | `page` |
+| `etsy` | `product` | `url` or `id` | - |
+| `flipkart` | `search` | `query` or `url` | `page` |
+| `flipkart` | `product` | `url` | - |
+| `myntra` | `search` | `query` or `url` | - |
+| `myntra` | `product` | `url` | - |
+| `google_shopping` | `search` | `query` | `country`, `language`, `page` |
+| `wayfair` | `product` | `url` | - |
+
 ### send_feedback
 Report a wrong, empty or incomplete result, an error you could not resolve, documentation that did not match behavior, or a missing capability to the Search1API team. Free; it spends no credits. When the server has a Search1API credential, the report is linked to that account, with the account's email, so the team can follow up. Do not include credentials or private data.
 

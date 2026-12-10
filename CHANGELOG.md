@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.19.0 - 2026-12-11
+
+- New `social` tool (`GET /social/{platform}/{endpoint}`): structured data from X, Instagram, Facebook, TikTok, YouTube and Reddit, such as a profile, a user's posts, a post with its replies, thread or comments, a video with its transcript or comments, a channel, a subreddit, and search inside a platform. Takes `platform`, `endpoint` and the param that endpoint needs (`handle`, `url`, `id`, `query` or `name`), plus `cursor`, `sort`, `time` and `language` where they apply. Costs 1 credit per call, 3 on Instagram.
+- New `ecommerce` tool (`GET /ecommerce/{platform}/{endpoint}`): structured product data from Amazon, Walmart, eBay, Etsy, Flipkart, Myntra, Google Shopping and Wayfair, covering product search, search suggestions, product details, offers, reviews and bestseller rankings. Takes `platform`, `endpoint` and the param that endpoint needs (`url`, `id`, `query` or `category`), plus `country`, `language`, `page`, `sort` and `type` where they apply. Costs 1 credit per call, 2 for a Google Shopping search.
+- Both tools return the API's JSON (`success`, `platform`, `endpoint`, `data`, `pagination` on list endpoints, `credits_used`, `request_id`) as text and `structuredContent`, and charge nothing for an error or an empty list. Asking a platform for an endpoint it does not have, or leaving out the param an endpoint needs, returns a tool error that lists the platform's endpoints without calling the API. Platforms, endpoints, their params and the prices are defined once, in `src/tools/verticals-catalog.ts`; the tool schemas, descriptions and server instructions are built from it.
+- API errors that carry `{ "error": { "type", "message" } }` are reported with that type and message.
+- The skill tells agents when to use `social` and `ecommerce` instead of `search` or `crawl`, and how to page their lists.
+
 ## 0.18.0 - 2026-12-10
 
 - `crawl` takes `highlights` (what you need from the page) and `include_content`. With `highlights`, the result's `highlights` holds only the passages that answer it, verbatim and in page order, and `text` joins them instead of carrying the whole page; `include_content: true` keeps the whole page in `text`. When highlights can't be built, `metadata.highlights_error` is set and `text` holds the whole page. +2 credits per page, charged only when highlights are returned. The skill tells agents to use it when they need one part of a long page.

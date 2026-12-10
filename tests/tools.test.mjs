@@ -33,6 +33,11 @@ const { createMcpServer, unauthenticatedCredential } = await import(
 const { handleToolCall } = await import("../build/tools/handlers.js");
 const { DEEPCRAWL_POLLING } = await import("../build/tools/deepcrawl.js");
 const { ALL_TOOLS } = await import("../build/tools/index.js");
+const {
+  VERTICALS_CATALOG,
+  describePlatformEndpoints,
+  verticalCredits,
+} = await import("../build/tools/verticals-catalog.js");
 const { RESOURCES } = await import("../build/resources.js");
 const { withoutUiMeta } = await import("../build/ui.js");
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -54,6 +59,8 @@ const EXPECTED_TOOLS = [
   "query_dataset",
   "deepcrawl",
   "screenshot",
+  "social",
+  "ecommerce",
   "render_results",
 ];
 const EXPECTED_SERVED_TOOLS = [...EXPECTED_TOOLS, "send_feedback"];
@@ -2114,4 +2121,480 @@ test("screenshot rejects invalid arguments before making an API request", async 
       (error) => error instanceof ProtocolError && error.code === INVALID_PARAMS
     );
   }
+});
+
+/** Answers every API request with `body`, recording the method, URL and headers. */
+function stubApi(context, body, { status = 200 } = {}) {
+  const calls = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    calls.push({
+      url: String(url),
+      method: init.method,
+      body: init.body,
+      headers: new Headers(init.headers),
+    });
+    return Response.json(body, { status });
+  };
+  context.after(() => {
+    globalThis.fetch = original;
+  });
+  return calls;
+}
+
+const VERTICAL_TOOLS = ["social", "ecommerce"];
+
+function verticalEntries(category) {
+  return Object.entries(VERTICALS_CATALOG[category]).flatMap(([platform, spec]) =>
+    Object.keys(spec.endpoints).map((endpoint) => [platform, endpoint])
+  );
+}
+
+test("social and ecommerce take their platforms, endpoints and prices from the catalog", () => {
+  for (const category of VERTICAL_TOOLS) {
+    const tool = ALL_TOOLS.find((candidate) => candidate.name === category);
+    const { platform, endpoint } = tool.inputSchema.properties;
+
+    assert.deepEqual(platform.enum, Object.keys(VERTICALS_CATALOG[category]));
+    assert.deepEqual(
+      [...endpoint.enum].sort(),
+      [...new Set(verticalEntries(category).map(([, name]) => name))].sort()
+    );
+    assert.deepEqual(tool.inputSchema.required, ["platform", "endpoint"]);
+    for (const name of Object.keys(VERTICALS_CATALOG[category])) {
+      assert.ok(
+        tool.description.includes(`${name}: ${describePlatformEndpoints(category, name)}.`),
+        `${category} description lists the ${name} endpoints`
+      );
+    }
+    // Every param an endpoint names is one the tool accepts.
+    for (const spec of Object.values(VERTICALS_CATALOG[category])) {
+      for (const { needs, optional = [] } of Object.values(spec.endpoints)) {
+        for (const param of [...needs, ...optional]) {
+          assert.ok(tool.inputSchema.properties[param], `${category} accepts ${param}`);
+        }
+      }
+    }
+    assert.match(tool.description, /nothing is charged for an error or an empty list/);
+  }
+
+  const description = (name) => ALL_TOOLS.find((tool) => tool.name === name).description;
+  assert.match(description("social"), /^Get structured data from social media platforms/);
+  assert.match(description("social"), /user\/posts \(handle or url; cursor\)/);
+  assert.match(description("social"), /Costs 1 credit per call, except 3 for any instagram call;/);
+  assert.match(description("ecommerce"), /^Get structured product data from e-commerce sites/);
+  assert.match(description("ecommerce"), /Costs 1 credit per call, except 2 for google_shopping search;/);
+  assert.equal(verticalCredits("social", "instagram", "profile"), 3);
+  assert.equal(verticalCredits("social", "x", "profile"), 1);
+  assert.equal(verticalCredits("ecommerce", "google_shopping", "search"), 2);
+  assert.equal(verticalCredits("ecommerce", "amazon", "search"), 1);
+});
+
+test("the READMEs list every social and ecommerce endpoint in the catalog", () => {
+  for (const file of ["README.md", "README_zh.md", "README_de.md"]) {
+    const readme = readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+    for (const category of VERTICAL_TOOLS) {
+      const start = readme.indexOf(`\n### ${category}\n`);
+      assert.notEqual(start, -1, `${file} has a ${category} section`);
+      const end = readme.indexOf("\n### ", start + 1);
+      const section = readme.slice(start, end === -1 ? undefined : end);
+      const rows = [...section.matchAll(/^\| `([a-z_]+)` \| `([a-z/]+)` \|/gm)].map(
+        ([, platform, endpoint]) => `${platform} ${endpoint}`
+      );
+      assert.deepEqual(
+        rows,
+        verticalEntries(category).map(([platform, endpoint]) => `${platform} ${endpoint}`),
+        `${file}: the ${category} endpoint table matches VERTICALS_CATALOG`
+      );
+    }
+  }
+});
+
+test("nothing public names a data vendor", () => {
+  const vendors = /scraping\s?dog|rapid\s?api|rapidmine|fxtwitter|scrape\s?creators|social\s?crawl|getanyapi/i;
+  assert.doesNotMatch(JSON.stringify(ALL_TOOLS), vendors);
+  for (const file of ["README.md", "README_zh.md", "README_de.md", "CHANGELOG.md", "skills/search1api/SKILL.md"]) {
+    assert.doesNotMatch(readFileSync(new URL(`../${file}`, import.meta.url), "utf8"), vendors, file);
+  }
+  for (const file of ["verticals.js", "verticals-catalog.js"]) {
+    assert.doesNotMatch(readFileSync(new URL(`../build/tools/${file}`, import.meta.url), "utf8"), vendors, file);
+  }
+});
+
+test("social sends a GET with the params as the query string and returns the API envelope", async (context) => {
+  const envelope = {
+    success: true,
+    platform: "x",
+    endpoint: "user/posts",
+    data: {
+      items: [{
+        id: "20",
+        url: "https://x.com/jack/status/20",
+        text: "just setting up my twttr",
+        created_at: "2006-03-21T20:50:14Z",
+        author: { id: "12", handle: "jack", name: "jack", verified: true },
+        like_count: 301245,
+        view_count: 0,
+      }],
+    },
+    pagination: { next_cursor: "page-2", has_more: true },
+    credits_used: 1,
+    request_id: "req_social_1",
+  };
+  const calls = stubApi(context, envelope);
+
+  const result = await handleToolCall("social", {
+    platform: "x",
+    endpoint: "user/posts",
+    handle: "@jack",
+    cursor: "page 1",
+    query: "  ",
+  });
+
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].method, "GET");
+  assert.equal(calls[0].url, "https://api.search1api.com/social/x/user/posts?handle=%40jack&cursor=page+1");
+  assert.equal(calls[0].body, undefined);
+  assert.equal(calls[0].headers.get("authorization"), "Bearer test-key");
+  assert.equal(result.isError, undefined);
+  assert.deepEqual(result.structuredContent, envelope);
+  assert.deepEqual(JSON.parse(result.content[0].text), envelope);
+});
+
+test("ecommerce sends country and page and returns the API envelope", async (context) => {
+  const envelope = {
+    success: true,
+    platform: "amazon",
+    endpoint: "search",
+    data: {
+      items: [{
+        position: 1,
+        id: "B0EXAMPLE1",
+        url: "https://www.amazon.de/dp/B0EXAMPLE1",
+        title: "USB-C Hub",
+        price: { amount: 19.99, currency: "EUR", raw: "19,99 €" },
+        rating: 4.5,
+        reviews_count: 1845,
+        sponsored: false,
+      }],
+    },
+    pagination: { next_cursor: null, has_more: false },
+    credits_used: 1,
+    request_id: "req_ecommerce_1",
+  };
+  const calls = stubApi(context, envelope);
+
+  const result = await handleToolCall("ecommerce", {
+    platform: "amazon",
+    endpoint: "search",
+    query: "usb c hub",
+    country: "de",
+    page: 2,
+  });
+
+  assert.equal(calls[0].method, "GET");
+  assert.equal(calls[0].url, "https://api.search1api.com/ecommerce/amazon/search?query=usb+c+hub&country=de&page=2");
+  assert.equal(result.isError, undefined);
+  assert.deepEqual(result.structuredContent, envelope);
+
+  // Params the call leaves out are not sent, so the API applies its own defaults.
+  await handleToolCall("ecommerce", { platform: "wayfair", endpoint: "product", url: "https://www.wayfair.com/furniture/pdp/example-sofa-w1.html" });
+  assert.equal(
+    calls[1].url,
+    "https://api.search1api.com/ecommerce/wayfair/product?url=https%3A%2F%2Fwww.wayfair.com%2Ffurniture%2Fpdp%2Fexample-sofa-w1.html"
+  );
+});
+
+test("social and ecommerce send every param an endpoint reads", async (context) => {
+  const calls = stubApi(context, { success: true, data: { items: [] }, pagination: { next_cursor: null, has_more: false }, credits_used: 0 });
+  const cases = [
+    ["social", { platform: "facebook", endpoint: "profile/posts", handle: "nasa", cursor: "123:abc" },
+      "/social/facebook/profile/posts?handle=nasa&cursor=123%3Aabc"],
+    ["social", { platform: "tiktok", endpoint: "video", id: "7300000000000000000", handle: "@nasa" },
+      "/social/tiktok/video?handle=%40nasa&id=7300000000000000000"],
+    ["social", { platform: "youtube", endpoint: "search", query: "rocket launch", time: "week" },
+      "/social/youtube/search?query=rocket+launch&time=week"],
+    ["social", { platform: "reddit", endpoint: "subreddit", name: "python", sort: "top", time: "all" },
+      "/social/reddit/subreddit?sort=top&time=all&name=python"],
+    ["social", { platform: "reddit", endpoint: "post/comments", url: "https://www.reddit.com/r/python/comments/abc123/title/", sort: "qa" },
+      "/social/reddit/post/comments?url=https%3A%2F%2Fwww.reddit.com%2Fr%2Fpython%2Fcomments%2Fabc123%2Ftitle%2F&sort=qa"],
+    ["ecommerce", { platform: "amazon", endpoint: "search", query: "hub", sort: "price_asc" },
+      "/ecommerce/amazon/search?query=hub&sort=price_asc"],
+    ["ecommerce", { platform: "amazon", endpoint: "bestsellers", category: "electronics/172541", country: "ca", type: "new_releases", page: 2 },
+      "/ecommerce/amazon/bestsellers?country=ca&page=2&category=electronics%2F172541&type=new_releases"],
+    ["ecommerce", { platform: "amazon", endpoint: "bestsellers", url: "https://www.amazon.de/gp/bestsellers/ce-de" },
+      "/ecommerce/amazon/bestsellers?url=https%3A%2F%2Fwww.amazon.de%2Fgp%2Fbestsellers%2Fce-de"],
+    ["ecommerce", { platform: "walmart", endpoint: "product/reviews", id: "123456", page: 300, sort: "newest" },
+      "/ecommerce/walmart/product/reviews?id=123456&page=300&sort=newest"],
+    ["ecommerce", { platform: "ebay", endpoint: "product", id: "123456789012", country: "uk" },
+      "/ecommerce/ebay/product?id=123456789012&country=uk"],
+    ["ecommerce", { platform: "etsy", endpoint: "search", query: "ceramic mug", page: 3 },
+      "/ecommerce/etsy/search?query=ceramic+mug&page=3"],
+    ["ecommerce", { platform: "flipkart", endpoint: "search", query: "laptop", page: 2 },
+      "/ecommerce/flipkart/search?query=laptop&page=2"],
+    ["ecommerce", { platform: "google_shopping", endpoint: "search", query: "kopfhörer", country: "de", language: "de", page: 2 },
+      "/ecommerce/google_shopping/search?query=kopfh%C3%B6rer&country=de&language=de&page=2"],
+  ];
+  for (const [tool, args, expected] of cases) {
+    const result = await handleToolCall(tool, args);
+    assert.equal(result.isError, undefined, expected);
+    assert.equal(calls.at(-1).url, `https://api.search1api.com${expected}`);
+  }
+  assert.equal(calls.length, cases.length);
+});
+
+test("the catalog lists every endpoint with the params it needs and reads", () => {
+  const signatures = (category) =>
+    Object.fromEntries(
+      verticalEntries(category).map(([platform, endpoint]) => {
+        const { needs, optional = [] } = VERTICALS_CATALOG[category][platform].endpoints[endpoint];
+        return [`${platform} ${endpoint}`, [needs.join(" | "), ...optional].filter(Boolean).join(", ")];
+      })
+    );
+  assert.deepEqual(signatures("social"), {
+    "x search": "query, sort, cursor",
+    "x profile": "handle | url",
+    "x user/posts": "handle | url, cursor",
+    "x post": "url | id",
+    "x post/replies": "url | id, cursor",
+    "x post/thread": "url | id",
+    "instagram profile": "handle | url",
+    "instagram user/posts": "handle | url, cursor",
+    "instagram post": "url | id",
+    "instagram post/comments": "url | id",
+    "facebook profile": "url | id | handle",
+    "facebook profile/posts": "url | id | handle, cursor",
+    "tiktok profile": "handle | url",
+    "tiktok video": "url | id, handle",
+    "youtube search": "query, time",
+    "youtube channel": "handle | url | id",
+    "youtube video": "url | id",
+    "youtube video/transcript": "url | id, language",
+    "youtube video/comments": "url | id, cursor",
+    "reddit search": "query, sort, time, cursor",
+    "reddit subreddit": "name | url, sort, time, cursor",
+    "reddit post": "url",
+    "reddit post/comments": "url, sort, cursor",
+  });
+  assert.deepEqual(signatures("ecommerce"), {
+    "amazon search": "query, country, page, sort",
+    "amazon search/suggestions": "query",
+    "amazon product": "url | id, country",
+    "amazon product/offers": "url | id, country",
+    "amazon bestsellers": "category | url, country, type, page",
+    "walmart search": "query | url, page",
+    "walmart product": "url | id",
+    "walmart product/reviews": "url | id, page, sort",
+    "ebay search": "query | url, page, country",
+    "ebay product": "url | id, country",
+    "etsy search": "query, page",
+    "etsy product": "url | id",
+    "flipkart search": "query | url, page",
+    "flipkart product": "url",
+    "myntra search": "query | url",
+    "myntra product": "url",
+    "google_shopping search": "query, country, language, page",
+    "wayfair product": "url",
+  });
+
+  const properties = (name) => ALL_TOOLS.find((tool) => tool.name === name).inputSchema.properties;
+  assert.deepEqual(Object.keys(properties("social")), [
+    "platform", "endpoint", "handle", "url", "id", "query", "cursor", "sort", "time", "language", "name",
+  ]);
+  assert.deepEqual(Object.keys(properties("ecommerce")), [
+    "platform", "endpoint", "url", "id", "query", "country", "language", "page", "sort", "category", "type",
+  ]);
+  assert.deepEqual(properties("social").time.enum, ["hour", "day", "week", "month", "year", "all"]);
+  assert.deepEqual(properties("ecommerce").type.enum, [
+    "bestsellers", "new_releases", "movers_and_shakers", "most_wished_for", "most_gifted",
+  ]);
+  // A default in the schema would be sent on every call and override what a url names.
+  assert.equal(properties("ecommerce").country.default, undefined);
+  assert.equal(properties("ecommerce").page.default, undefined);
+});
+
+test("social and ecommerce refuse an endpoint the platform does not have without an API request", async (context) => {
+  const calls = stubApi(context, {});
+
+  const social = await handleToolCall("social", { platform: "x", endpoint: "video", url: "https://x.com/jack/status/20" });
+  assert.equal(social.isError, true);
+  assert.equal(social.structuredContent, undefined);
+  assert.match(social.content[0].text, /x has no "video" endpoint/);
+  assert.ok(social.content[0].text.includes(describePlatformEndpoints("social", "x")));
+  assert.match(social.content[0].text, /"video" exists for: tiktok, youtube\./);
+
+  const ecommerce = await handleToolCall("ecommerce", { platform: "etsy", endpoint: "bestsellers" });
+  assert.equal(ecommerce.isError, true);
+  assert.match(ecommerce.content[0].text, /Endpoints for etsy, with the params each takes: search \(query; page\), product \(url or id\)\./);
+  assert.match(ecommerce.content[0].text, /"bestsellers" exists for: amazon\./);
+
+  assert.equal(calls.length, 0);
+});
+
+test("social and ecommerce name the missing param without an API request", async (context) => {
+  const calls = stubApi(context, {});
+
+  const social = await handleToolCall("social", { platform: "x", endpoint: "profile", cursor: "abc" });
+  assert.equal(social.isError, true);
+  assert.match(social.content[0].text, /x profile needs handle or url\./);
+
+  const ecommerce = await handleToolCall("ecommerce", { platform: "google_shopping", endpoint: "search", query: " " });
+  assert.equal(ecommerce.isError, true);
+  assert.match(ecommerce.content[0].text, /google_shopping search needs query\./);
+
+  const bestsellers = await handleToolCall("ecommerce", { platform: "amazon", endpoint: "bestsellers", country: "de" });
+  assert.equal(bestsellers.isError, true);
+  assert.match(bestsellers.content[0].text, /amazon bestsellers needs category or url\./);
+
+  // The author's handle alone does not name a TikTok video.
+  const video = await handleToolCall("social", { platform: "tiktok", endpoint: "video", handle: "nasa" });
+  assert.equal(video.isError, true);
+  assert.match(video.content[0].text, /tiktok video needs url or id\./);
+
+  assert.equal(calls.length, 0);
+});
+
+test("social and ecommerce report API errors as tool errors", async (context) => {
+  const profile = { platform: "instagram", endpoint: "profile", handle: "nobody" };
+  const cases = [
+    [404, { success: false, error: { type: "not_found", message: "This account does not exist or is private." }, credits_used: 0 },
+      /^Social API error: API error: 404 not_found: This account does not exist or is private\.$/],
+    [502, { success: false, error: { type: "upstream_unavailable", message: "The data source did not answer. Credits were not charged." }, credits_used: 0 },
+      /502 upstream_unavailable: The data source did not answer\. Credits were not charged\./],
+    [401, { error: "Unauthorized", message: "Invalid API key", ok: false }, /401 Invalid API key/],
+    [429, { error: "Too Many Requests", message: "You have exceeded the minute limit.", ok: false }, /429 You have exceeded the minute limit\./],
+    [402, { error: "Payment Required", message: "Insufficient credits. Top up at https://s1.dev/pricing", top_up_url: "https://s1.dev/pricing", ok: false },
+      /402 Insufficient credits\. Top up at https:\/\/s1\.dev\/pricing The user's Search1API account is out of credits/],
+    // A 2xx answer that is not the success envelope is an error too.
+    [200, { success: false, error: { type: "upstream_unavailable", message: "No data" } }, /^Social API error: No data$/],
+    [200, { results: [] }, /^Social API error: Unexpected response$/],
+  ];
+  for (const [status, body, expected] of cases) {
+    const original = globalThis.fetch;
+    globalThis.fetch = async () => Response.json(body, { status });
+    try {
+      const result = await handleToolCall("social", profile);
+      assert.equal(result.isError, true);
+      assert.equal(result.structuredContent, undefined);
+      assert.match(result.content[0].text, expected);
+    } finally {
+      globalThis.fetch = original;
+    }
+  }
+
+  stubApi(context, { success: false, error: { type: "invalid_params", message: "id is not a valid ASIN" }, credits_used: 0 }, { status: 400 });
+  const result = await handleToolCall("ecommerce", { platform: "amazon", endpoint: "product", id: "nope" });
+  assert.equal(result.isError, true);
+  assert.equal(result.content[0].text, "Ecommerce API error: API error: 400 invalid_params: id is not a valid ASIN");
+});
+
+test("social and ecommerce reject invalid arguments before making an API request", async () => {
+  for (const [tool, args] of [
+    ["social", {}],
+    ["social", { platform: "x" }],
+    ["social", { platform: "amazon", endpoint: "search", query: "mcp" }],
+    ["social", { platform: "x", endpoint: "post", id: 20 }],
+    ["social", { platform: "x", endpoint: "search", query: "a".repeat(2049) }],
+    ["ecommerce", { platform: "x", endpoint: "search", query: "mcp" }],
+    ["ecommerce", { platform: "amazon", endpoint: "search", query: "hub", country: "usa" }],
+    ["ecommerce", { platform: "amazon", endpoint: "search", query: "hub", page: 0 }],
+    ["ecommerce", { platform: "amazon", endpoint: "search", query: "hub", page: "2" }],
+    ["ecommerce", { platform: "walmart", endpoint: "product/reviews", id: "123456", page: 501 }],
+    ["ecommerce", { platform: "amazon", endpoint: "bestsellers", category: "electronics", type: "top_rated" }],
+    ["social", { platform: "reddit", endpoint: "search", query: "mcp", time: "decade" }],
+  ]) {
+    await assert.rejects(
+      handleToolCall(tool, args),
+      (error) => error instanceof ProtocolError && error.code === INVALID_PARAMS,
+      JSON.stringify(args)
+    );
+  }
+});
+
+test("social and ecommerce results satisfy the advertised output schema over MCP", async (context) => {
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  const serverHandle = serveStdio(() => createMcpServer("test-key"), { transport: serverTransport });
+  const client = new Client(
+    { name: "search1api-verticals-test", version: "1.0.0" },
+    { versionNegotiation: { mode: { pin: "2026-07-28" } } }
+  );
+  context.after(async () => {
+    await client.close();
+    await serverHandle.close();
+  });
+  await client.connect(clientTransport);
+
+  const tools = (await client.listTools()).tools;
+  for (const name of VERTICAL_TOOLS) {
+    const tool = tools.find((candidate) => candidate.name === name);
+    assert.deepEqual(tool.outputSchema.required, ["success", "platform", "endpoint", "data"]);
+    assert.equal(tool.annotations.readOnlyHint, true);
+  }
+  assert.match(client.getInstructions(), /Use social for structured data .* from X, Instagram, Facebook, TikTok, YouTube and Reddit, and ecommerce for structured product data .* from Amazon, .*, Google Shopping and Wayfair\./);
+
+  const calls = stubApi(context, {
+    success: true,
+    platform: "youtube",
+    endpoint: "video",
+    data: { video: { id: "dQw4w9WgXcQ", title: "Example", view_count: 1 } },
+    credits_used: 1,
+    request_id: "req_video",
+  });
+  const video = await client.callTool({
+    name: "social",
+    arguments: { platform: "youtube", endpoint: "video", id: "dQw4w9WgXcQ" },
+  });
+  assert.equal(video.isError, undefined);
+  assert.equal(video.structuredContent.data.video.id, "dQw4w9WgXcQ");
+  assert.equal(video.structuredContent.pagination, undefined);
+  assert.equal(calls[0].url, "https://api.search1api.com/social/youtube/video?id=dQw4w9WgXcQ");
+  assert.match(calls[0].headers.get("x-search1api-client"), /^mcp-local\//);
+
+  // A list page that is the last one carries next_cursor: null.
+  globalThis.fetch = async () => Response.json({
+    success: true,
+    platform: "walmart",
+    endpoint: "product/reviews",
+    data: { items: [] },
+    pagination: { next_cursor: null, has_more: false },
+    credits_used: 0,
+    request_id: "req_reviews",
+  });
+  const reviews = await client.callTool({
+    name: "ecommerce",
+    arguments: { platform: "walmart", endpoint: "product/reviews", id: "123" },
+  });
+  assert.equal(reviews.isError, undefined);
+  assert.deepEqual(reviews.structuredContent.pagination, { next_cursor: null, has_more: false });
+  assert.equal(reviews.structuredContent.credits_used, 0);
+
+  // Over MCP too, only what the caller passed reaches the API.
+  const seen = [];
+  globalThis.fetch = async (url) => {
+    seen.push(String(url));
+    return Response.json({
+      success: true,
+      platform: "amazon",
+      endpoint: "product",
+      data: { product: { id: "B0EXAMPLE1", title: "USB-C Hub" } },
+      credits_used: 1,
+      request_id: "req_product",
+    });
+  };
+  const product = await client.callTool({
+    name: "ecommerce",
+    arguments: { platform: "amazon", endpoint: "product", url: "https://www.amazon.de/dp/B0EXAMPLE1" },
+  });
+  assert.equal(product.isError, undefined);
+  assert.deepEqual(seen, [
+    "https://api.search1api.com/ecommerce/amazon/product?url=https%3A%2F%2Fwww.amazon.de%2Fdp%2FB0EXAMPLE1",
+  ]);
+
+  // The wrong endpoint for a platform comes back as a readable tool error.
+  const wrong = await client.callTool({
+    name: "social",
+    arguments: { platform: "reddit", endpoint: "profile", handle: "spez" },
+  });
+  assert.equal(wrong.isError, true);
+  assert.match(wrong.content[0].text, /reddit has no "profile" endpoint/);
 });

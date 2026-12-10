@@ -11,7 +11,7 @@ No API key is needed: the plugin connects to the hosted server at `https://mcp.s
 
 ## What's included
 
-- **MCP server** `search1api`: web search, source-aware search across communities, news, page reading, site link discovery, GitHub and Hacker News trends, and source cards for browsing selected results.
+- **MCP server** `search1api`: web search, source-aware search across communities, news, page reading, site link discovery, GitHub and Hacker News trends, structured data from social platforms and online stores, and source cards for browsing selected results.
 - **Skill** `search1api`: tells the agent when to read a link versus search, how to pick engines and compare sources, and how to cite results. Run it directly with `/search1api`.
 
 ## Example prompts

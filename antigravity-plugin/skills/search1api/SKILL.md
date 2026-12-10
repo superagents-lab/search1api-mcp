@@ -26,6 +26,8 @@ an earlier server version. The host may prefix their names
 | Read many pages of one site, such as a documentation section | `deepcrawl` |
 | Explore the links on a site or page | `sitemap` |
 | See how a page looks, or get an image of an X post | `screenshot` |
+| Get a profile, post, thread, video, transcript, or comments from a social platform as structured data | `social` |
+| Get product search results, details, offers, or reviews from an online store as structured data | `ecommerce` |
 | See what is popular right now on GitHub or Hacker News | `trending` |
 | Display selected existing sources | `render_results` |
 
@@ -61,6 +63,24 @@ can register at https://s1.dev.
   to share or embed → `screenshot` with that URL. X post links come back as
   a post card; `background` and `show_metrics` style it. Use `crawl`, not
   `screenshot`, to read what a page says.
+- The user wants a specific account, post, thread, video, transcript, or
+  comment list from X, Instagram, Facebook, TikTok, YouTube, or Reddit, with
+  counts, authors, and dates as fields → `social`. Choose the `platform` and
+  one of its endpoints, and pass what that endpoint needs (a `handle`, the
+  `url` the user shared, an `id`, or a `query`); the tool description lists
+  every platform's endpoints. Use `search` with a `search_service` instead
+  when a list of links is enough.
+- The user asks about a product or a store's listings (price, rating,
+  reviews, offers, bestsellers, or a product search) on Amazon, Walmart, eBay,
+  Etsy, Flipkart, Myntra, Google Shopping, or Wayfair → `ecommerce` with the
+  product `url` or `id`, or a `query` for a search. Set `country` for another
+  Amazon marketplace or eBay site. Quote prices with their currency and say
+  which site and country they come from.
+- Both return one page of a list. Fetch the next page only when the user
+  needs more: on `social`, `cursor` set to the result's
+  `pagination.next_cursor`; on `ecommerce`, `page` set to that number. If the
+  tool says a platform has no such endpoint, pick one from the list in the
+  error; no credits were spent.
 
 ## Choose engines and compare sources
 
@@ -125,7 +145,10 @@ Each `search` or `news` call costs 1 credit, plus 1 per page when
 credits. Each `maps` call costs 3 credits per page of up to 20 places. Each
 `query_dataset` call costs 1 credit when `found` is true and nothing otherwise. Each
 `deepcrawl` task costs 20 credits however many pages it reads; checking a
-running task with `task_id` is free. Each `screenshot` costs 2 credits. Prefer a few targeted
+running task with `task_id` is free. Each `screenshot` costs 2 credits. Each
+`social` call costs 1 credit, or 3 on Instagram, and each `ecommerce` call
+costs 1 credit, or 2 for a Google Shopping search; neither charges for an
+error or an empty list. Prefer a few targeted
 `crawl` calls on the best results over a large `crawl_results` value.
 
 ## Answer with sources

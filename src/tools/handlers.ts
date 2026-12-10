@@ -15,6 +15,7 @@ import { handleMaps } from "./maps.js";
 import { handleQueryDataset } from "./dataset.js";
 import { handleDeepcrawl } from "./deepcrawl.js";
 import { handleScreenshot } from "./screenshot.js";
+import { handleEcommerce, handleSocial } from "./verticals.js";
 import {
   SEARCH_TOOL,
   CRAWL_TOOL,
@@ -26,6 +27,8 @@ import {
   QUERY_DATASET_TOOL,
   DEEPCRAWL_TOOL,
   SCREENSHOT_TOOL,
+  SOCIAL_TOOL,
+  ECOMMERCE_TOOL,
   RENDER_RESULTS_TOOL,
 } from "./index.js";
 
@@ -72,6 +75,12 @@ export async function handleToolCall(
 
     case SCREENSHOT_TOOL.name:
       return await handleScreenshot(args, apiKey);
+
+    case SOCIAL_TOOL.name:
+      return await handleSocial(args, apiKey);
+
+    case ECOMMERCE_TOOL.name:
+      return await handleEcommerce(args, apiKey);
 
     case RENDER_RESULTS_TOOL.name:
       return await handleRenderResults(args);

@@ -67,6 +67,24 @@ export async function makeBinaryRequest(
   };
 }
 
+/**
+ * The readable part of an error body. Most endpoints answer
+ * `{ message }`; /social and /ecommerce answer
+ * `{ success: false, error: { type, message } }`.
+ */
+function errorMessage(body: any): string | undefined {
+  if (typeof body?.message === 'string' && body.message) {
+    return body.message;
+  }
+  const error = body?.error;
+  if (error && typeof error === 'object' && typeof error.message === 'string' && error.message) {
+    return typeof error.type === 'string' && error.type
+      ? `${error.type}: ${error.message}`
+      : error.message;
+  }
+  return undefined;
+}
+
 async function request<T>(
   method: 'GET' | 'POST',
   endpoint: string,
@@ -121,7 +139,7 @@ async function send(
       if (shortfall) {
         noteInsufficientCredits(errorData);
       }
-      const detail = errorData.message || response.statusText;
+      const detail = errorMessage(errorData) || response.statusText;
       throw new ApiResponseError(
         `API error: ${response.status} ${detail}${shortfall ? ` ${INSUFFICIENT_CREDITS_HINT}` : ''}`,
         response.status,

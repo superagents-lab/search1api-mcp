@@ -53,6 +53,8 @@ export const API_CONFIG = {
     MAPS: '/maps',
     DATASET: '/dataset',
     SCREENSHOT: '/screenshot',
+    SOCIAL: '/social',
+    ECOMMERCE: '/ecommerce',
     DEEPCRAWL: '/deepcrawl',
     DEEPCRAWL_STATUS: '/deepcrawl/status'
   }

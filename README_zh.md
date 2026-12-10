@@ -270,6 +270,89 @@ npx skills add superagents-lab/search1api-cli
 | `background` | 否 | none | 推文卡片背景：`none`、`light`、`dark`、`sunset`、`ocean`、`forest`、`candy`（仅 X 帖子） |
 | `show_metrics` | 否 | true | 推文卡片是否显示回复、转发、点赞和浏览数（仅 X 帖子） |
 
+### social
+从社交媒体平台获取结构化数据：X、Instagram、Facebook、TikTok、YouTube 和 Reddit。选择 `platform` 和该平台的一个端点，并传入该端点需要的参数。工具返回 API 的 JSON：`success`、`platform`、`endpoint`、`data`（单个对象放在对应的键下，例如 `profile`、`post`、`video`；列表放在 `items`）、列表端点的 `pagination`（`next_cursor`、`has_more`）、`credits_used` 和 `request_id`。字段为 snake_case，数量为整数，`created_at` 为 ISO 8601 UTC 时间，未知字段不返回。每次调用 1 积分，`instagram` 的任何调用 3 积分；出错或列表为空时不扣积分。
+
+| 参数 | 必需 | 说明 |
+|------|------|------|
+| `platform` | 是 | x、instagram、facebook、tiktok、youtube、reddit |
+| `endpoint` | 是 | 下表中该平台的一个端点 |
+| `handle` | 否 | 账号或用户名，带不带 @ 都可以；facebook 为主页用户名。用于 tiktok `video` 时是作者用户名，只和 `id` 一起使用 |
+| `url` | 否 | 主页、帖子、视频、频道、subreddit 或讨论串的公开链接；需要完整链接，不支持短链接 |
+| `id` | 否 | 对象在平台上的 id：X 帖子 id、Instagram 短代码、Facebook 主页的数字 id、TikTok 视频 id、YouTube 视频或频道 id |
+| `query` | 否 | 搜索关键词，用于搜索端点 |
+| `cursor` | 否 | 上一页的 `pagination.next_cursor`，用于取下一页。在 youtube `video/comments` 中传入某条评论的 `replies_cursor` 可列出它的回复 |
+| `sort` | 否 | 排序方式。x `search`：`latest`（默认）、`top`。reddit `search`：`relevance`（默认）、`hot`、`top`、`new`、`comments`。reddit `subreddit`：`hot`（默认）、`new`、`top`、`rising`。reddit `post/comments`：`best`（默认）、`top`、`new`、`controversial`、`old`、`qa` |
+| `time` | 否 | 时间范围。youtube `search`：`day`、`week`、`month`、`year`。reddit `search` 和 `subreddit`：`hour`、`day`、`week`、`month`、`year`、`all`，配合 `sort` 为 `top` 使用 |
+| `language` | 否 | 字幕语言代码，例如 en（默认），用于 youtube `video/transcript` |
+| `name` | 否 | subreddit 名称，带不带 `r/` 都可以，用于 reddit `subreddit` |
+
+每个端点需要“必需参数”一列中的任意一个参数。请求某个平台没有的端点时，工具会直接返回错误并列出该平台的端点，不会调用 API。
+
+| 平台 | 端点 | 必需参数 | 可选参数 |
+|------|------|----------|----------|
+| `x` | `search` | `query` | `sort`、`cursor` |
+| `x` | `profile` | `handle` 或 `url` | - |
+| `x` | `user/posts` | `handle` 或 `url` | `cursor` |
+| `x` | `post` | `url` 或 `id` | - |
+| `x` | `post/replies` | `url` 或 `id` | `cursor` |
+| `x` | `post/thread` | `url` 或 `id` | - |
+| `instagram` | `profile` | `handle` 或 `url` | - |
+| `instagram` | `user/posts` | `handle` 或 `url` | `cursor` |
+| `instagram` | `post` | `url` 或 `id` | - |
+| `instagram` | `post/comments` | `url` 或 `id` | - |
+| `facebook` | `profile` | `url` 或 `id` 或 `handle` | - |
+| `facebook` | `profile/posts` | `url` 或 `id` 或 `handle` | `cursor` |
+| `tiktok` | `profile` | `handle` 或 `url` | - |
+| `tiktok` | `video` | `url` 或 `id` | `handle` |
+| `youtube` | `search` | `query` | `time` |
+| `youtube` | `channel` | `handle` 或 `url` 或 `id` | - |
+| `youtube` | `video` | `url` 或 `id` | - |
+| `youtube` | `video/transcript` | `url` 或 `id` | `language` |
+| `youtube` | `video/comments` | `url` 或 `id` | `cursor` |
+| `reddit` | `search` | `query` | `sort`、`time`、`cursor` |
+| `reddit` | `subreddit` | `name` 或 `url` | `sort`、`time`、`cursor` |
+| `reddit` | `post` | `url` | - |
+| `reddit` | `post/comments` | `url` | `sort`、`cursor` |
+
+### ecommerce
+从电商网站获取结构化商品数据：Amazon、Walmart、eBay、Etsy、Flipkart、Myntra、Google Shopping 和 Wayfair。选择 `platform` 和该平台的一个端点，并传入该端点需要的参数。工具返回 API 的 JSON：`success`、`platform`、`endpoint`、`data`（单个商品放在 `product`；搜索结果、报价、评论等列表放在 `items`）、列表端点的 `pagination`（`next_cursor`、`has_more`）、`credits_used` 和 `request_id`。商品在网站提供时包含标题、品牌、价格（`amount`、`currency`、`raw`）、评分、评论数、图片、库存状态、卖家、卖点和规格选项。每次调用 1 积分，`google_shopping` 搜索 2 积分；出错或列表为空时不扣积分。
+
+| 参数 | 必需 | 默认值 | 说明 |
+|------|------|--------|------|
+| `platform` | 是 | - | amazon、walmart、ebay、etsy、flipkart、myntra、google_shopping、wayfair |
+| `endpoint` | 是 | - | 下表中该平台的一个端点 |
+| `url` | 否 | - | 商品页面的公开链接；对列出 `url` 的搜索端点，是该网站的搜索结果页链接；对 `bestsellers`，是 Amazon 榜单页链接。需要完整链接，不支持短链接 |
+| `id` | 否 | - | 商品在网站上的 id：Amazon ASIN、Walmart 或 eBay 商品编号、Etsy listing id |
+| `query` | 否 | - | 搜索关键词；用于 `search/suggestions` 时是要补全的文本 |
+| `country` | 否 | us，或 `url` 所在的站点 | 两位国家代码。amazon 站点：us、gb、ca、de、fr、it、es、nl、be、se、pl、tr、jp、in、au、mx、br、ae、sa、eg。ebay 站点：us、uk、de、fr、it、es、au、ca、ie、at、ch、nl、be、pl、hk、sg、my、ph。google_shopping：购物者所在国家 |
+| `language` | 否 | - | 结果的语言代码，例如 en 或 de，用于 google_shopping `search` |
+| `page` | 否 | 1 | 结果页码，每页单独调用。结果中的 `pagination.next_cursor` 就是下一页的页码 |
+| `sort` | 否 | relevance | 排序方式。amazon `search`：`relevance`、`price_asc`、`price_desc`、`rating`、`newest`、`best_sellers`。walmart `product/reviews`：`relevance`、`newest` |
+| `category` | 否 | - | 要查看榜单的类目，用于 amazon `bestsellers`：部门 id（如 `electronics`）、类目节点 id，或 `部门/节点`（如 `electronics/172541`） |
+| `type` | 否 | bestsellers | 榜单类型，用于 amazon `bestsellers`：`bestsellers`、`new_releases`、`movers_and_shakers`、`most_wished_for`、`most_gifted` |
+
+| 平台 | 端点 | 必需参数 | 可选参数 |
+|------|------|----------|----------|
+| `amazon` | `search` | `query` | `country`、`page`、`sort` |
+| `amazon` | `search/suggestions` | `query` | - |
+| `amazon` | `product` | `url` 或 `id` | `country` |
+| `amazon` | `product/offers` | `url` 或 `id` | `country` |
+| `amazon` | `bestsellers` | `category` 或 `url` | `country`、`type`、`page` |
+| `walmart` | `search` | `query` 或 `url` | `page` |
+| `walmart` | `product` | `url` 或 `id` | - |
+| `walmart` | `product/reviews` | `url` 或 `id` | `page`、`sort` |
+| `ebay` | `search` | `query` 或 `url` | `page`、`country` |
+| `ebay` | `product` | `url` 或 `id` | `country` |
+| `etsy` | `search` | `query` | `page` |
+| `etsy` | `product` | `url` 或 `id` | - |
+| `flipkart` | `search` | `query` 或 `url` | `page` |
+| `flipkart` | `product` | `url` | - |
+| `myntra` | `search` | `query` 或 `url` | - |
+| `myntra` | `product` | `url` | - |
+| `google_shopping` | `search` | `query` | `country`、`language`、`page` |
+| `wayfair` | `product` | `url` | - |
+
 ### send_feedback
 向 Search1API 团队反馈问题：结果错误、为空或不完整，无法解决的报错，文档与实际行为不符，或缺少的能力。免费，不消耗积分。服务端有 Search1API 凭证时，反馈会关联到对应账号并附上账号邮箱，方便团队跟进。请勿包含凭证或隐私数据。
 

@@ -8,8 +8,8 @@ trending on GitHub and Hacker News, then answer with citable sources.
 
 - **Search1API MCP server**: the remote server at
   `https://mcp.search1api.com/mcp`, with read-only tools `search`,
-  `ask`, `news`, `maps`, `query_dataset`, `crawl`, `deepcrawl`, `sitemap`, `trending`, `screenshot`, and
-  `render_results`.
+  `ask`, `news`, `maps`, `query_dataset`, `crawl`, `deepcrawl`, `sitemap`, `trending`, `screenshot`,
+  `social`, `ecommerce`, and `render_results`.
 - **`search1api` skill**: tells Codex when to search versus read a link, how
   to tune the number of results, recency, source, and site filters to the
   request, and how to cite sources in the answer.

@@ -14,6 +14,7 @@ import { feedbackIdentity } from "./feedback.js";
 import { handleReadResource, RESOURCES } from "./resources.js";
 import { handleToolCall } from "./tools/handlers.js";
 import { ALL_TOOLS } from "./tools/index.js";
+import { verticalPlatformLabels } from "./tools/verticals-catalog.js";
 import {
   MCP_APP_MIME_TYPE,
   SEARCH_UI_META,
@@ -71,7 +72,7 @@ export function createMcpServer(
       websiteUrl: "https://s1.dev",
       description: SERVER_DESCRIPTION,
     },
-    { instructions: "Use search, news, ask, maps, query_dataset, crawl, deepcrawl, sitemap and trending to retrieve data; query_dataset answers questions covered by a verified dataset (GTA 6 gameplay). Use screenshot for an image of a page or of an X post. Call render_results with selected existing results only when the user wants to browse sources or a visual list helps. Rendering never repeats a search or consumes search credits; unsupported UI clients receive a readable text list." }
+    { instructions: `Use search, news, ask, maps, query_dataset, crawl, deepcrawl, sitemap and trending to retrieve data; query_dataset answers questions covered by a verified dataset (GTA 6 gameplay). Use social for structured data (profiles, posts, comments, videos, transcripts) from ${verticalPlatformLabels("social")}, and ecommerce for structured product data (search, details, offers, reviews) from ${verticalPlatformLabels("ecommerce")}. Use screenshot for an image of a page or of an X post. Call render_results with selected existing results only when the user wants to browse sources or a visual list helps. Rendering never repeats a search or consumes search credits; unsupported UI clients receive a readable text list.` }
   );
 
   for (const tool of ALL_TOOLS) {

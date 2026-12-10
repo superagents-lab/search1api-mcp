@@ -1,3 +1,12 @@
+import {
+  VERTICAL_CHOICES,
+  VERTICAL_MAX_PAGE,
+  VERTICAL_PARAMS,
+  verticalPlatforms,
+  type VerticalCategory,
+  type VerticalParam,
+} from './tools/verticals-catalog.js';
+
 export interface SearchResultMetadata {
   /** GitHub: result type, repository stars/language, or thread comments. */
   kind?: "repo" | "issue" | "pr" | "discussion";
@@ -646,6 +655,71 @@ export function isValidScreenshotArgs(args: unknown): args is ScreenshotArgs {
   }
   if (show_metrics !== undefined && typeof show_metrics !== 'boolean') {
     return false;
+  }
+  return true;
+}
+
+/** Arguments of the `social` and `ecommerce` tools. */
+export type VerticalArgs = {
+  platform: string;
+  endpoint: string;
+  page?: number;
+} & Partial<Record<Exclude<VerticalParam, 'page'>, string>>;
+
+/** The public envelope of GET /social/... and /ecommerce/.... */
+export interface VerticalResponse {
+  success?: boolean;
+  platform?: string;
+  endpoint?: string;
+  data?: unknown;
+  pagination?: { next_cursor?: string | null; has_more?: boolean };
+  credits_used?: number;
+  request_id?: string;
+  error?: { type?: string; message?: string };
+}
+
+const VERTICAL_TEXT_MAX_LENGTH = 2048;
+
+/**
+ * Checks the argument types only. Whether the platform has the endpoint, and
+ * whether the call carries a param that endpoint needs, is answered by the
+ * tool as a readable tool error (see tools/verticals.ts).
+ */
+export function isValidVerticalArgs(
+  category: VerticalCategory,
+  args: unknown
+): args is VerticalArgs {
+  if (typeof args !== 'object' || args === null) {
+    return false;
+  }
+  const values = args as Record<string, unknown>;
+
+  if (typeof values.platform !== 'string' || !verticalPlatforms(category).includes(values.platform)) {
+    return false;
+  }
+  if (typeof values.endpoint !== 'string' || values.endpoint.trim().length === 0 || values.endpoint.length > 100) {
+    return false;
+  }
+  for (const name of VERTICAL_PARAMS[category]) {
+    const value = values[name];
+    if (value === undefined) {
+      continue;
+    }
+    if (name === 'page') {
+      if (!Number.isInteger(value) || !isNumberInRange(value, 1, VERTICAL_MAX_PAGE)) {
+        return false;
+      }
+    } else if (typeof value !== 'string' || value.length > VERTICAL_TEXT_MAX_LENGTH) {
+      return false;
+    } else if (name === 'country' && value.trim() !== '' && !/^[a-zA-Z]{2}$/.test(value.trim())) {
+      return false;
+    } else if (
+      (name === 'time' || name === 'type') &&
+      value.trim() !== '' &&
+      !(VERTICAL_CHOICES[name] as readonly string[]).includes(value.trim())
+    ) {
+      return false;
+    }
   }
   return true;
 }

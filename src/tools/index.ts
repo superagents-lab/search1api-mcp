@@ -1,6 +1,15 @@
 import type { Tool } from "@modelcontextprotocol/server";
 import { SEARCH_UI_URI } from "../ui.js";
 import { RENDER_INPUT_SCHEMA, RENDER_OUTPUT_SCHEMA } from "./render-results.js";
+import {
+  VERTICAL_CHOICES,
+  VERTICAL_MAX_PAGE,
+  describeVerticalCredits,
+  describeVerticalEndpoints,
+  verticalEndpoints,
+  verticalPlatformLabels,
+  verticalPlatforms,
+} from "./verticals-catalog.js";
 
 type OAuthTool = Tool & {
   securitySchemes: Array<{
@@ -613,6 +622,175 @@ export const SCREENSHOT_TOOL: OAuthTool = {
   },
 };
 
+// How the endpoint lists built from the catalog are written in the social and
+// ecommerce descriptions.
+const VERTICAL_ENDPOINTS_LEGEND =
+  "Endpoints by platform, written as endpoint (required param, any one of those joined by \"or\"; optional params)";
+
+const VERTICAL_TEXT = { type: "string", maxLength: 2048 } as const;
+
+// The envelope GET /social/... and /ecommerce/... answer with.
+function verticalOutputSchema(data: string): NonNullable<Tool["outputSchema"]> {
+  return {
+    type: "object",
+    properties: {
+      success: { type: "boolean", description: "Always true; a failed call is a tool error instead" },
+      platform: { type: "string", description: "Platform the data comes from" },
+      endpoint: { type: "string", description: "Endpoint that was called" },
+      data: {
+        type: "object",
+        description: data,
+        additionalProperties: true,
+      },
+      pagination: {
+        type: "object",
+        description: "On list endpoints: while has_more is true, next_cursor fetches the next page",
+        properties: {
+          next_cursor: { type: ["string", "null"] },
+          has_more: { type: "boolean" },
+        },
+      },
+      credits_used: { type: "number", description: "Credits this call cost; 0 for an empty list" },
+      request_id: { type: "string", description: "API request id, for feedback about a bad result" },
+    },
+    required: ["success", "platform", "endpoint", "data"],
+  };
+}
+
+// Social tool definition. Platforms, endpoints, their params and the prices
+// come from VERTICALS_CATALOG (verticals-catalog.ts).
+export const SOCIAL_TOOL: OAuthTool = {
+  name: "social",
+  title: "Get social media data",
+  description:
+    `Get structured data from social media platforms: ${verticalPlatformLabels("social")}. Use when the user wants a specific profile, post, thread, video, transcript or comment list, or a search inside one platform, as JSON fields (text, authors, counts, timestamps, media) instead of page text. Pick a platform and one of its endpoints, and pass the param that endpoint needs. ${VERTICAL_ENDPOINTS_LEGEND}. ${describeVerticalEndpoints("social")} A list endpoint returns one page; when pagination.has_more is true, pass pagination.next_cursor back as cursor for the next. ${describeVerticalCredits("social")} Use search for results across the web and crawl to read any other page.`,
+  ...AUTHENTICATED_READ_ONLY_WEB,
+  inputSchema: {
+    type: "object",
+    properties: {
+      platform: {
+        type: "string",
+        enum: verticalPlatforms("social"),
+        description: "Platform to read from",
+      },
+      endpoint: {
+        type: "string",
+        enum: verticalEndpoints("social"),
+        description: "What to fetch; a platform has only the endpoints the tool description lists for it",
+      },
+      handle: {
+        ...VERTICAL_TEXT,
+        description: "Account handle or username, with or without a leading @; the page username for facebook. On tiktok video it is the author's username and only goes with id",
+      },
+      url: {
+        ...VERTICAL_TEXT,
+        description: "Public URL of the profile, page, post, video, channel, subreddit or thread on that platform; full URLs, not short links",
+      },
+      id: {
+        ...VERTICAL_TEXT,
+        description: "The platform's id of the object: an X post id, an Instagram post shortcode, a numeric Facebook page id, a TikTok video id, or a YouTube video id or channel id (UC...)",
+      },
+      query: {
+        ...VERTICAL_TEXT,
+        description: "Keywords, for a search endpoint",
+      },
+      cursor: {
+        ...VERTICAL_TEXT,
+        description: "pagination.next_cursor of the previous page, with the other arguments unchanged, to get the next page. On youtube video/comments, a comment's replies_cursor lists its replies",
+      },
+      sort: {
+        ...VERTICAL_TEXT,
+        description: "Result order, on endpoints that list sort. x search: latest (default) or top. reddit search: relevance (default), hot, top, new or comments. reddit subreddit: hot (default), new, top or rising. reddit post/comments: best (default), top, new, controversial, old or qa",
+      },
+      time: {
+        type: "string",
+        enum: [...VERTICAL_CHOICES.time],
+        description: "Time window. youtube search: day, week, month or year. reddit search and subreddit: any value, applied to sort top (sent without sort it selects top)",
+      },
+      language: {
+        ...VERTICAL_TEXT,
+        description: "Language code of the transcript to return, such as en (the default) or pt-BR, for youtube video/transcript",
+      },
+      name: {
+        ...VERTICAL_TEXT,
+        description: "Subreddit name, with or without the r/ prefix, for reddit subreddit",
+      },
+    },
+    required: ["platform", "endpoint"],
+  },
+  outputSchema: verticalOutputSchema(
+    "The object under its own key (profile, post, video, channel and so on), or items for a list. Fields are snake_case, counts are integers, created_at is ISO 8601 UTC, and unknown fields are left out"
+  ),
+};
+
+// Ecommerce tool definition, built from VERTICALS_CATALOG like social.
+export const ECOMMERCE_TOOL: OAuthTool = {
+  name: "ecommerce",
+  title: "Get e-commerce product data",
+  description:
+    `Get structured product data from e-commerce sites: ${verticalPlatformLabels("ecommerce")}. Use when the user wants product search results, a product's details (title, brand, price, rating, images, availability, seller, variants), seller offers, reviews or bestsellers from one of these sites, as JSON fields instead of page text. Pick a platform and one of its endpoints, and pass the param that endpoint needs. ${VERTICAL_ENDPOINTS_LEGEND}. ${describeVerticalEndpoints("ecommerce")} A list returns one page; when pagination.has_more is true, pagination.next_cursor is the number to pass as page for the next. ${describeVerticalCredits("ecommerce")} Use search for results across the web and crawl to read any other page.`,
+  ...AUTHENTICATED_READ_ONLY_WEB,
+  inputSchema: {
+    type: "object",
+    properties: {
+      platform: {
+        type: "string",
+        enum: verticalPlatforms("ecommerce"),
+        description: "Site to read from",
+      },
+      endpoint: {
+        type: "string",
+        enum: verticalEndpoints("ecommerce"),
+        description: "What to fetch; a platform has only the endpoints the tool description lists for it",
+      },
+      url: {
+        ...VERTICAL_TEXT,
+        description: "Public URL of the product page on that site; of one of its search result pages, for a search endpoint that lists url; or of an Amazon ranking page, for bestsellers. Full URLs, not short links",
+      },
+      id: {
+        ...VERTICAL_TEXT,
+        description: "The site's product id: an Amazon ASIN, a Walmart or eBay item number, or an Etsy listing id",
+      },
+      query: {
+        ...VERTICAL_TEXT,
+        description: "Keywords to search for, or the text to complete for search/suggestions",
+      },
+      country: {
+        type: "string",
+        pattern: "^[a-zA-Z]{2}$",
+        description: "Two-letter country code; us when omitted, unless a url names the site. amazon marketplace: us, gb, ca, de, fr, it, es, nl, be, se, pl, tr, jp, in, au, mx, br, ae, sa or eg. ebay site: us, uk, de, fr, it, es, au, ca, ie, at, ch, nl, be, pl, hk, sg, my or ph. google_shopping: the shopper's country",
+      },
+      language: {
+        ...VERTICAL_TEXT,
+        description: "Language code of the results, such as en or de, for google_shopping search",
+      },
+      page: {
+        type: "integer",
+        minimum: 1,
+        maximum: VERTICAL_MAX_PAGE,
+        description: "Results page to fetch, starting at 1 (the default); each page is a separate call",
+      },
+      sort: {
+        ...VERTICAL_TEXT,
+        description: "Result order. amazon search: relevance (default), price_asc, price_desc, rating, newest or best_sellers. walmart product/reviews: relevance (default) or newest",
+      },
+      category: {
+        ...VERTICAL_TEXT,
+        description: "Category to rank, for amazon bestsellers: a department id such as electronics, a category node id, or department/node such as electronics/172541. A result's subcategories carry these ids",
+      },
+      type: {
+        type: "string",
+        enum: [...VERTICAL_CHOICES.type],
+        description: "Ranking to list, for amazon bestsellers; bestsellers when omitted",
+      },
+    },
+    required: ["platform", "endpoint"],
+  },
+  outputSchema: verticalOutputSchema(
+    "The object under its own key (product and so on), or items for a list such as search results, offers or reviews. Fields are snake_case, a price is { amount, currency, raw }, and unknown fields are left out"
+  ),
+};
+
 const DEEPCRAWL_PATH_RULES = {
   type: "array",
   maxItems: 20,
@@ -756,5 +934,7 @@ export const ALL_TOOLS = [
   QUERY_DATASET_TOOL,
   DEEPCRAWL_TOOL,
   SCREENSHOT_TOOL,
+  SOCIAL_TOOL,
+  ECOMMERCE_TOOL,
   RENDER_RESULTS_TOOL,
 ];

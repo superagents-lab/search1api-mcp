@@ -274,6 +274,89 @@ Erstellt einen Screenshot einer öffentlichen Webseite oder macht aus einem X-(T
 | `background` | Nein | none | Hintergrund um eine Post-Karte: `none`, `light`, `dark`, `sunset`, `ocean`, `forest`, `candy` (nur X-Posts) |
 | `show_metrics` | Nein | true | Antworten, Reposts, Likes und Aufrufe auf der Post-Karte zeigen (nur X-Posts) |
 
+### social
+Liefert strukturierte Daten von Social-Media-Plattformen: X, Instagram, Facebook, TikTok, YouTube und Reddit. Wählen Sie eine `platform` und einen ihrer Endpunkte und übergeben Sie den Parameter, den dieser Endpunkt benötigt. Das Tool gibt das JSON der API zurück: `success`, `platform`, `endpoint`, `data` (das Objekt unter seinem eigenen Schlüssel, etwa `profile`, `post` oder `video`, oder `items` bei einer Liste), `pagination` (`next_cursor`, `has_more`) bei Listen-Endpunkten, `credits_used` und `request_id`. Felder sind in snake_case, Zähler sind Ganzzahlen, `created_at` ist ISO 8601 in UTC, und unbekannte Felder fehlen. Kostet 1 Credit pro Aufruf und 3 für jeden `instagram`-Aufruf; bei einem Fehler oder einer leeren Liste wird nichts berechnet.
+
+| Parameter | Erforderlich | Beschreibung |
+|-----------|----------|-------------|
+| `platform` | Ja | x, instagram, facebook, tiktok, youtube, reddit |
+| `endpoint` | Ja | Einer der Endpunkte der Plattform aus der Tabelle unten |
+| `handle` | Nein | Handle oder Benutzername des Kontos, mit oder ohne führendes @; bei facebook der Benutzername der Seite. Bei tiktok `video` ist es der Benutzername des Autors und gehört nur zu `id` |
+| `url` | Nein | Öffentliche URL des Profils, der Seite, des Posts, Videos, Kanals, Subreddits oder Threads; vollständige URLs, keine Kurzlinks |
+| `id` | Nein | Die ID des Objekts auf der Plattform: eine X-Post-ID, ein Instagram-Shortcode, eine numerische Facebook-Seiten-ID, eine TikTok-Video-ID oder eine YouTube-Video- oder Kanal-ID |
+| `query` | Nein | Suchbegriffe für einen Such-Endpunkt |
+| `cursor` | Nein | `pagination.next_cursor` der vorherigen Seite, um die nächste abzurufen. Bei youtube `video/comments` listet der `replies_cursor` eines Kommentars dessen Antworten auf |
+| `sort` | Nein | Reihenfolge der Ergebnisse. x `search`: `latest` (Standard), `top`. reddit `search`: `relevance` (Standard), `hot`, `top`, `new`, `comments`. reddit `subreddit`: `hot` (Standard), `new`, `top`, `rising`. reddit `post/comments`: `best` (Standard), `top`, `new`, `controversial`, `old`, `qa` |
+| `time` | Nein | Zeitraum. youtube `search`: `day`, `week`, `month`, `year`. reddit `search` und `subreddit`: `hour`, `day`, `week`, `month`, `year`, `all`, angewendet auf `sort` `top` |
+| `language` | Nein | Sprachcode des Transkripts, z. B. en (Standard), für youtube `video/transcript` |
+| `name` | Nein | Name des Subreddits, mit oder ohne `r/`, für reddit `subreddit` |
+
+Ein Endpunkt benötigt einen der Parameter aus seiner Spalte „Benötigt“. Wird ein Endpunkt angefragt, den die Plattform nicht hat, liefert das Tool einen Fehler mit den Endpunkten der Plattform, ohne die API aufzurufen.
+
+| Plattform | Endpunkt | Benötigt | Optional |
+|-----------|----------|----------|----------|
+| `x` | `search` | `query` | `sort`, `cursor` |
+| `x` | `profile` | `handle` oder `url` | - |
+| `x` | `user/posts` | `handle` oder `url` | `cursor` |
+| `x` | `post` | `url` oder `id` | - |
+| `x` | `post/replies` | `url` oder `id` | `cursor` |
+| `x` | `post/thread` | `url` oder `id` | - |
+| `instagram` | `profile` | `handle` oder `url` | - |
+| `instagram` | `user/posts` | `handle` oder `url` | `cursor` |
+| `instagram` | `post` | `url` oder `id` | - |
+| `instagram` | `post/comments` | `url` oder `id` | - |
+| `facebook` | `profile` | `url` oder `id` oder `handle` | - |
+| `facebook` | `profile/posts` | `url` oder `id` oder `handle` | `cursor` |
+| `tiktok` | `profile` | `handle` oder `url` | - |
+| `tiktok` | `video` | `url` oder `id` | `handle` |
+| `youtube` | `search` | `query` | `time` |
+| `youtube` | `channel` | `handle` oder `url` oder `id` | - |
+| `youtube` | `video` | `url` oder `id` | - |
+| `youtube` | `video/transcript` | `url` oder `id` | `language` |
+| `youtube` | `video/comments` | `url` oder `id` | `cursor` |
+| `reddit` | `search` | `query` | `sort`, `time`, `cursor` |
+| `reddit` | `subreddit` | `name` oder `url` | `sort`, `time`, `cursor` |
+| `reddit` | `post` | `url` | - |
+| `reddit` | `post/comments` | `url` | `sort`, `cursor` |
+
+### ecommerce
+Liefert strukturierte Produktdaten von E-Commerce-Websites: Amazon, Walmart, eBay, Etsy, Flipkart, Myntra, Google Shopping und Wayfair. Wählen Sie eine `platform` und einen ihrer Endpunkte und übergeben Sie den Parameter, den dieser Endpunkt benötigt. Das Tool gibt das JSON der API zurück: `success`, `platform`, `endpoint`, `data` (`product` für ein Produkt oder `items` für Suchergebnisse, Angebote, Rezensionen und andere Listen), `pagination` (`next_cursor`, `has_more`) bei Listen-Endpunkten, `credits_used` und `request_id`. Ein Produkt enthält, sofern die Website sie zeigt, Titel, Marke, Preis (`amount`, `currency`, `raw`), Bewertung, Anzahl der Rezensionen, Bilder, Verfügbarkeit, Verkäufer, Merkmale und Varianten. Kostet 1 Credit pro Aufruf und 2 für die `google_shopping`-Suche; bei einem Fehler oder einer leeren Liste wird nichts berechnet.
+
+| Parameter | Erforderlich | Standard | Beschreibung |
+|-----------|----------|---------|-------------|
+| `platform` | Ja | - | amazon, walmart, ebay, etsy, flipkart, myntra, google_shopping, wayfair |
+| `endpoint` | Ja | - | Einer der Endpunkte der Plattform aus der Tabelle unten |
+| `url` | Nein | - | Öffentliche URL der Produktseite; bei einem Such-Endpunkt mit `url` einer Suchergebnisseite der Website; bei `bestsellers` einer Amazon-Ranglistenseite. Vollständige URLs, keine Kurzlinks |
+| `id` | Nein | - | Die Produkt-ID der Website: eine Amazon-ASIN, eine Walmart- oder eBay-Artikelnummer oder eine Etsy-Listing-ID |
+| `query` | Nein | - | Suchbegriffe oder, für `search/suggestions`, der zu vervollständigende Text |
+| `country` | Nein | us oder die Website, die eine `url` nennt | Zweistelliger Ländercode. amazon-Marktplatz: us, gb, ca, de, fr, it, es, nl, be, se, pl, tr, jp, in, au, mx, br, ae, sa, eg. ebay-Website: us, uk, de, fr, it, es, au, ca, ie, at, ch, nl, be, pl, hk, sg, my, ph. google_shopping: das Land des Käufers |
+| `language` | Nein | - | Sprachcode der Ergebnisse, z. B. en oder de, für google_shopping `search` |
+| `page` | Nein | 1 | Ergebnisseite; jede Seite ist ein eigener Aufruf. `pagination.next_cursor` eines Ergebnisses ist die nächste Seitennummer |
+| `sort` | Nein | relevance | Reihenfolge der Ergebnisse. amazon `search`: `relevance`, `price_asc`, `price_desc`, `rating`, `newest`, `best_sellers`. walmart `product/reviews`: `relevance`, `newest` |
+| `category` | Nein | - | Kategorie der Rangliste, für amazon `bestsellers`: eine Abteilungs-ID wie `electronics`, eine Kategorieknoten-ID oder `Abteilung/Knoten` wie `electronics/172541` |
+| `type` | Nein | bestsellers | Art der Rangliste, für amazon `bestsellers`: `bestsellers`, `new_releases`, `movers_and_shakers`, `most_wished_for`, `most_gifted` |
+
+| Plattform | Endpunkt | Benötigt | Optional |
+|-----------|----------|----------|----------|
+| `amazon` | `search` | `query` | `country`, `page`, `sort` |
+| `amazon` | `search/suggestions` | `query` | - |
+| `amazon` | `product` | `url` oder `id` | `country` |
+| `amazon` | `product/offers` | `url` oder `id` | `country` |
+| `amazon` | `bestsellers` | `category` oder `url` | `country`, `type`, `page` |
+| `walmart` | `search` | `query` oder `url` | `page` |
+| `walmart` | `product` | `url` oder `id` | - |
+| `walmart` | `product/reviews` | `url` oder `id` | `page`, `sort` |
+| `ebay` | `search` | `query` oder `url` | `page`, `country` |
+| `ebay` | `product` | `url` oder `id` | `country` |
+| `etsy` | `search` | `query` | `page` |
+| `etsy` | `product` | `url` oder `id` | - |
+| `flipkart` | `search` | `query` oder `url` | `page` |
+| `flipkart` | `product` | `url` | - |
+| `myntra` | `search` | `query` oder `url` | - |
+| `myntra` | `product` | `url` | - |
+| `google_shopping` | `search` | `query` | `country`, `language`, `page` |
+| `wayfair` | `product` | `url` | - |
+
 ### send_feedback
 Meldet dem Search1API-Team ein falsches, leeres oder unvollständiges Ergebnis, einen Fehler, den Sie nicht beheben konnten, eine Dokumentation, die nicht zum Verhalten passte, oder eine fehlende Funktion. Kostenlos; es werden keine Credits verbraucht. Verfügt der Server über Search1API-Zugangsdaten, wird die Meldung mit diesem Konto und dessen E-Mail-Adresse verknüpft, damit das Team nachfassen kann. Geben Sie keine Zugangsdaten oder privaten Daten an.
 

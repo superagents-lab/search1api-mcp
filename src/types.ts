@@ -135,7 +135,10 @@ export function isValidSearchArgs(args: unknown): args is SearchArgs {
 export interface CrawlResult {
   title: string;
   link: string;
-  content: string;
+  /** Left out when highlights were requested, unless include_content is true. */
+  content?: string;
+  highlights?: string[];
+  highlights_error?: string;
 }
 
 export interface CrawlResponse {
@@ -147,6 +150,10 @@ export interface CrawlResponse {
 
 export interface CrawlArgs {
   url: string;
+  /** Query: return only the passages of the page that answer it. */
+  highlights?: string;
+  /** With highlights, also return the whole page. */
+  include_content?: boolean;
 }
 
 export function isValidCrawlArgs(args: unknown): args is CrawlArgs {
@@ -154,9 +161,20 @@ export function isValidCrawlArgs(args: unknown): args is CrawlArgs {
     return false;
   }
 
-  const { url } = args as CrawlArgs;
+  const { url, highlights, include_content } = args as CrawlArgs;
 
   if (typeof url !== 'string' || url.trim().length === 0) {
+    return false;
+  }
+
+  if (
+    highlights !== undefined &&
+    (typeof highlights !== 'string' || highlights.trim().length === 0 || highlights.length > 1000)
+  ) {
+    return false;
+  }
+
+  if (include_content !== undefined && typeof include_content !== 'boolean') {
     return false;
   }
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.0 - 2026-12-10
+
+- `crawl` takes `highlights` (what you need from the page) and `include_content`. With `highlights`, the result's `highlights` holds only the passages that answer it, verbatim and in page order, and `text` joins them instead of carrying the whole page; `include_content: true` keeps the whole page in `text`. When highlights can't be built, `metadata.highlights_error` is set and `text` holds the whole page. +2 credits per page, charged only when highlights are returned. The skill tells agents to use it when they need one part of a long page.
+
 ## 0.17.0 - 2026-12-04
 
 - New `screenshot` tool (`POST /screenshot`, 2 credits per image). A public web page is captured in a real browser: the first screen, the whole page with `full_page`, or one element with `selector`, at a chosen window size and color scheme. An X (Twitter) post link is drawn as a post card with the author, text, photos or video poster, quoted post and counts; `background` and `show_metrics` style it. The tool returns the image as MCP image content (WebP by default) plus `structuredContent` with the URL, kind (`page` or `x_post`), content type, size and request id.

@@ -221,7 +221,7 @@ export const CRAWL_TOOL: OAuthTool = {
   name: "crawl",
   title: "Read a web page",
   description:
-    "Read a public web page supplied by the user or returned by search. Returns its title, URL, and main content as text, so you can answer from the full page instead of a snippet.",
+    "Read a public web page supplied by the user or returned by search. Returns its title, URL, and main content as text, so you can answer from the full page instead of a snippet. When you only need part of a long page (a price, a date, one section of the docs), pass highlights with what you are looking for: you get only the passages that answer it, copied verbatim in page order, which keeps your context small. Costs 1 credit, plus 2 when highlights are returned.",
   ...AUTHENTICATED_READ_ONLY_WEB,
   inputSchema: {
     type: "object",
@@ -231,6 +231,16 @@ export const CRAWL_TOOL: OAuthTool = {
         format: "uri",
         description: "Address of the page to read, such as a link the user shared or a URL from search results",
       },
+      highlights: {
+        type: "string",
+        minLength: 1,
+        maxLength: 1000,
+        description: "What you need from the page, as a question or phrase. Returns only the passages that answer it instead of the whole page",
+      },
+      include_content: {
+        type: "boolean",
+        description: "With highlights, also return the whole page in text. Defaults to false",
+      },
     },
     required: ["url"],
   },
@@ -239,7 +249,15 @@ export const CRAWL_TOOL: OAuthTool = {
     properties: {
       result: {
         ...CITABLE_RESULT_SCHEMA,
-        description: "The page that was read; text holds its main content",
+        properties: {
+          ...CITABLE_RESULT_SCHEMA.properties,
+          highlights: {
+            type: "array",
+            items: { type: "string" },
+            description: "With highlights: the passages that answer the query, verbatim, in page order; empty when nothing on the page is relevant",
+          },
+        },
+        description: "The page that was read; text holds its main content, or the highlights joined when only highlights were requested. metadata.highlights_error is set when highlights could not be built, and text then holds the whole page",
       },
     },
     required: ["result"],

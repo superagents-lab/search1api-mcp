@@ -37,7 +37,10 @@ New accounts can register at https://s1.dev.
 ## Read a link, or search?
 
 - The user shares a URL, or asks what a page says → `crawl` that URL and
-  answer from its text. Don't search first.
+  answer from its text. Don't search first. When you only need one fact or
+  section from a long page, pass `highlights` with what you're looking for:
+  you get only the passages that answer it, verbatim, which costs far less
+  of your context than the whole page.
 - The user asks a question without a URL → `search` (or `news` for current
   events), then `crawl` the most relevant results when snippets aren't enough.
 - The user asks how a site is organized or what pages it has → `sitemap`.

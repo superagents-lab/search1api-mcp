@@ -203,6 +203,8 @@ Extract content from a URL.
 | Parameter | Required | Description |
 |-----------|----------|-------------|
 | `url` | Yes | URL to crawl |
+| `highlights` | No | What you need from the page. Returns only the passages that answer it, verbatim and in page order, in `highlights` (joined in `text`) instead of the whole page. +2 credits per page, only when returned |
+| `include_content` | No | With `highlights`, also return the whole page in `text` |
 
 ### sitemap
 Get all related links from a URL.

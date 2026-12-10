@@ -196,6 +196,8 @@ npx skills add superagents-lab/search1api-cli
 | 参数 | 必需 | 说明 |
 |------|------|------|
 | `url` | 是 | 目标 URL |
+| `highlights` | 否 | 想从页面里找的内容。只返回回答它的原文段落（按页面顺序，放在 `highlights`，`text` 为拼接结果），不返回整页。返回时每页加 2 积分 |
+| `include_content` | 否 | 配合 `highlights`，同时在 `text` 里返回整页内容 |
 
 ### sitemap
 获取网站所有相关链接。

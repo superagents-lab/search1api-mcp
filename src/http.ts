@@ -83,7 +83,9 @@ export async function validateCredential(
   const response = await fetch(`${API_BASE_URL}/usage`, {
     headers: {
       Authorization: `Bearer ${credential}`,
-      "X-Search1API-Client": `mcp-remote/${PACKAGE_VERSION}`,
+      // Our own credential check, not a user call: `internal` keeps these
+      // (one per MCP request) out of the mcp-remote channel in analytics.
+      "X-Search1API-Client": `internal/${PACKAGE_VERSION}`,
     },
   });
 

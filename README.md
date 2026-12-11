@@ -218,8 +218,10 @@ Get trending topics from popular platforms.
 
 | Parameter | Required | Default | Description |
 |-----------|----------|---------|-------------|
-| `search_service` | Yes | - | github, hackernews |
+| `search_service` | Yes | - | github, hackernews, x |
 | `max_results` | No | 10 | Number of items |
+| `country` | No | - | x only: two-letter country code such as US, JP or GB; worldwide when omitted |
+| `woeid` | No | - | x only: Yahoo WOEID of a country or city; takes precedence over `country` |
 
 ### ask
 Agentic search: describe the need in natural language and Search1API picks up to five engines and a time window, drops off-topic results, and returns at most 10 citable results ranked by relevance. The result also carries `intent` (keywords, engines, and window used) and `errors` (engines that failed while others completed). Costs 5 credits per completed request; use `search` when you already know the engine.
@@ -304,6 +306,7 @@ An endpoint needs one of the parameters in its "Needs" column. Asking a platform
 | `x` | `post` | `url` or `id` | - |
 | `x` | `post/replies` | `url` or `id` | `cursor` |
 | `x` | `post/thread` | `url` or `id` | - |
+| `x` | `trends` | - | `country`, `woeid` |
 | `instagram` | `profile` | `handle` or `url` | - |
 | `instagram` | `user/posts` | `handle` or `url` | `cursor` |
 | `instagram` | `post` | `url` or `id` | - |

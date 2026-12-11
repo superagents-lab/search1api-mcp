@@ -481,7 +481,7 @@
     {
       "name": "trending",
       "title": "Explore trending topics",
-      "description": "List currently trending repositories or stories from GitHub or Hacker News when the user asks what is popular now. Returns each item's title, URL, and a short description when the platform provides one.",
+      "description": "List what is trending now: popular repositories on GitHub, stories on Hacker News, or X (Twitter) trending topics for a country or worldwide. Returns each item's title, URL, and a short description when the platform provides one (for X, the topic's category and post count).",
       "securitySchemes": [
         {
           "type": "oauth2",
@@ -507,10 +507,11 @@
         "properties": {
           "search_service": {
             "type": "string",
-            "description": "Where to look: GitHub for popular open-source repositories, Hacker News for stories developers are discussing",
+            "description": "Where to look: GitHub for popular open-source repositories, Hacker News for stories developers are discussing, X for trending topics and hashtags",
             "enum": [
               "github",
-              "hackernews"
+              "hackernews",
+              "x"
             ],
             "default": "github"
           },
@@ -520,6 +521,15 @@
             "maximum": 50,
             "description": "How many trending items the answer needs, from the top of the list",
             "default": 10
+          },
+          "country": {
+            "type": "string",
+            "description": "x only: two-letter ISO country code such as US, JP or GB; worldwide when omitted"
+          },
+          "woeid": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "x only: Yahoo WOEID of a country or city (2459115 is New York); takes precedence over country"
           }
         },
         "required": [
@@ -537,16 +547,16 @@
               "properties": {
                 "title": {
                   "type": "string",
-                  "description": "Repository name or story headline"
+                  "description": "Repository name, story headline or X trend"
                 },
                 "url": {
                   "type": "string",
                   "format": "uri",
-                  "description": "Link to the repository or story"
+                  "description": "Link to the repository, story or X search for the trend"
                 },
                 "description": {
                   "type": "string",
-                  "description": "Repository summary or story context, when available"
+                  "description": "Repository summary, story context, or an X trend's category and post count, when available"
                 }
               },
               "required": [
@@ -1276,7 +1286,7 @@
     {
       "name": "social",
       "title": "Get social media data",
-      "description": "Get structured data from social media platforms: X, Instagram, Facebook, TikTok, YouTube and Reddit. Use when the user wants a specific profile, post, thread, video, transcript or comment list, or a search inside one platform, as JSON fields (text, authors, counts, timestamps, media) instead of page text. Pick a platform and one of its endpoints, and pass the param that endpoint needs. Endpoints by platform, written as endpoint (required param, any one of those joined by \"or\"; optional params). x: search (query; sort, cursor), profile (handle or url), user/posts (handle or url; cursor), post (url or id), post/replies (url or id; cursor), post/thread (url or id). instagram: profile (handle or url), user/posts (handle or url; cursor), post (url or id), post/comments (url or id). facebook: profile (url, id or handle), profile/posts (url, id or handle; cursor). tiktok: profile (handle or url), video (url or id; handle). youtube: search (query; time), channel (handle, url or id), video (url or id), video/transcript (url or id; language), video/comments (url or id; cursor). reddit: search (query; sort, time, cursor), subreddit (name or url; sort, time, cursor), post (url), post/comments (url; sort, cursor). A list endpoint returns one page; when pagination.has_more is true, pass pagination.next_cursor back as cursor for the next. Costs 1 credit per call, except 3 for any instagram call; nothing is charged for an error or an empty list. Use search for results across the web and crawl to read any other page.",
+      "description": "Get structured data from social media platforms: X, Instagram, Facebook, TikTok, YouTube and Reddit. Use when the user wants a specific profile, post, thread, video, transcript or comment list, or a search inside one platform, as JSON fields (text, authors, counts, timestamps, media) instead of page text. Pick a platform and one of its endpoints, and pass the param that endpoint needs. Endpoints by platform, written as endpoint (required param, any one of those joined by \"or\"; optional params). x: search (query; sort, cursor), profile (handle or url), user/posts (handle or url; cursor), post (url or id), post/replies (url or id; cursor), post/thread (url or id), trends (optional: country, woeid). instagram: profile (handle or url), user/posts (handle or url; cursor), post (url or id), post/comments (url or id). facebook: profile (url, id or handle), profile/posts (url, id or handle; cursor). tiktok: profile (handle or url), video (url or id; handle). youtube: search (query; time), channel (handle, url or id), video (url or id), video/transcript (url or id; language), video/comments (url or id; cursor). reddit: search (query; sort, time, cursor), subreddit (name or url; sort, time, cursor), post (url), post/comments (url; sort, cursor). A list endpoint returns one page; when pagination.has_more is true, pass pagination.next_cursor back as cursor for the next. Costs 1 credit per call, except 3 for any instagram call; nothing is charged for an error or an empty list. Use search for results across the web and crawl to read any other page.",
       "securitySchemes": [
         {
           "type": "oauth2",
@@ -1321,6 +1331,7 @@
               "post",
               "post/replies",
               "post/thread",
+              "trends",
               "post/comments",
               "profile/posts",
               "video",
@@ -1382,6 +1393,16 @@
             "type": "string",
             "maxLength": 2048,
             "description": "Subreddit name, with or without the r/ prefix, for reddit subreddit"
+          },
+          "country": {
+            "type": "string",
+            "maxLength": 2048,
+            "description": "Two-letter ISO country code such as us, jp or gb, for x trends; worldwide when neither country nor woeid is given"
+          },
+          "woeid": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Yahoo WOEID of a country or city (2459115 is New York), for x trends; takes precedence over country"
           }
         },
         "required": [

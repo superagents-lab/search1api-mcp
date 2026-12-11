@@ -2358,6 +2358,7 @@ test("the catalog lists every endpoint with the params it needs and reads", () =
     "x post": "url | id",
     "x post/replies": "url | id, cursor",
     "x post/thread": "url | id",
+    "x trends": "country, woeid",
     "instagram profile": "handle | url",
     "instagram user/posts": "handle | url, cursor",
     "instagram post": "url | id",
@@ -2399,7 +2400,7 @@ test("the catalog lists every endpoint with the params it needs and reads", () =
 
   const properties = (name) => ALL_TOOLS.find((tool) => tool.name === name).inputSchema.properties;
   assert.deepEqual(Object.keys(properties("social")), [
-    "platform", "endpoint", "handle", "url", "id", "query", "cursor", "sort", "time", "language", "name",
+    "platform", "endpoint", "handle", "url", "id", "query", "cursor", "sort", "time", "language", "name", "country", "woeid",
   ]);
   assert.deepEqual(Object.keys(properties("ecommerce")), [
     "platform", "endpoint", "url", "id", "query", "country", "language", "page", "sort", "category", "type",
@@ -2597,4 +2598,17 @@ test("social and ecommerce results satisfy the advertised output schema over MCP
   });
   assert.equal(wrong.isError, true);
   assert.match(wrong.content[0].text, /reddit has no "profile" endpoint/);
+});
+
+test("trending passes x with country and social reads x trends", async (context) => {
+  const calls = stubApi(context, { success: true, data: { items: [] }, trendingParameters: {}, results: [{ title: "Punch", url: "https://x.com/search?q=Punch", description: "Trending" }] });
+  const trending = await handleToolCall("trending", { search_service: "x", country: "US", max_results: 5 });
+  assert.equal(trending.isError, undefined);
+  assert.equal(calls[0].url, "https://api.search1api.com/trending");
+  assert.deepEqual(JSON.parse(calls[0].body), { search_service: "x", country: "US", max_results: 5 });
+  await assert.rejects(handleToolCall("trending", { search_service: "x", woeid: 0 }));
+
+  const social = await handleToolCall("social", { platform: "x", endpoint: "trends", woeid: 2459115 });
+  assert.equal(social.isError, undefined);
+  assert.equal(calls[1].url, "https://api.search1api.com/social/x/trends?woeid=2459115");
 });

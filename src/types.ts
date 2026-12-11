@@ -288,7 +288,8 @@ export function isValidNewsArgs(args: unknown): args is NewsArgs {
 
 export enum TrendingService {
   GITHUB = "github",
-  HACKERNEWS = "hackernews"
+  HACKERNEWS = "hackernews",
+  X = "x"
 }
 
 export interface TrendingResult {
@@ -309,6 +310,10 @@ export interface TrendingResponse {
 export interface TrendingArgs {
   search_service: TrendingService;
   max_results?: number;
+  /** x only: ISO 3166-1 alpha-2 country code. */
+  country?: string;
+  /** x only: Yahoo WOEID; wins over country. */
+  woeid?: number;
 }
 
 export function isValidTrendingArgs(args: unknown): args is TrendingArgs {
@@ -316,7 +321,7 @@ export function isValidTrendingArgs(args: unknown): args is TrendingArgs {
     return false;
   }
 
-  const { search_service, max_results } = args as TrendingArgs;
+  const { search_service, max_results, country, woeid } = args as TrendingArgs;
 
   if (search_service === undefined) {
     return false;
@@ -328,6 +333,14 @@ export function isValidTrendingArgs(args: unknown): args is TrendingArgs {
   }
 
   if (max_results !== undefined && (typeof max_results !== 'number' || max_results < 1 || max_results > 50)) {
+    return false;
+  }
+
+  if (country !== undefined && typeof country !== 'string') {
+    return false;
+  }
+
+  if (woeid !== undefined && (!Number.isInteger(woeid) || woeid < 1)) {
     return false;
   }
 
@@ -707,6 +720,10 @@ export function isValidVerticalArgs(
     }
     if (name === 'page') {
       if (!Number.isInteger(value) || !isNumberInRange(value, 1, VERTICAL_MAX_PAGE)) {
+        return false;
+      }
+    } else if (name === 'woeid') {
+      if (!Number.isInteger(value) || (value as number) < 1) {
         return false;
       }
     } else if (typeof value !== 'string' || value.length > VERTICAL_TEXT_MAX_LENGTH) {

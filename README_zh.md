@@ -211,8 +211,10 @@ npx skills add superagents-lab/search1api-cli
 
 | 参数 | 必需 | 默认值 | 说明 |
 |------|------|--------|------|
-| `search_service` | 是 | - | github、hackernews |
+| `search_service` | 是 | - | github、hackernews、x |
 | `max_results` | 否 | 10 | 返回数量 |
+| `country` | 否 | - | 仅 x：两位国家代码，例如 US、JP、GB；不传为全球 |
+| `woeid` | 否 | - | 仅 x：国家或城市的 Yahoo WOEID，优先于 `country` |
 
 ### ask
 智能搜索：用自然语言描述需求，Search1API 会选择最多五个引擎和时间范围，过滤不相关的结果，按相关度返回最多 10 条可引用结果。结果还包含 `intent`（实际使用的关键词、引擎和时间范围）和 `errors`（其他引擎完成时失败的引擎）。每次成功请求消耗 5 积分；已知要用哪个引擎时请用 `search`。
@@ -297,6 +299,7 @@ npx skills add superagents-lab/search1api-cli
 | `x` | `post` | `url` 或 `id` | - |
 | `x` | `post/replies` | `url` 或 `id` | `cursor` |
 | `x` | `post/thread` | `url` 或 `id` | - |
+| `x` | `trends` | - | `country`、`woeid` |
 | `instagram` | `profile` | `handle` 或 `url` | - |
 | `instagram` | `user/posts` | `handle` 或 `url` | `cursor` |
 | `instagram` | `post` | `url` 或 `id` | - |

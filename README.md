@@ -176,7 +176,7 @@ Search the web using Search1API. Results include a citable `id`/`title`/`url` st
 | `query` | Yes | - | Search query |
 | `max_results` | No | 10 | Number of results |
 | `search_service` | No | google | google, bing, bingcn, duckduckgo, yahoo, yandex, x, reddit, github, youtube, arxiv, wechat, bilibili, imdb, wikipedia, grokipedia |
-| `page` | No | 1 | Results page (1-100); only bing, bingcn, baidu, and grokipedia paginate |
+| `page` | No | 1 | Results page (1-100); only bing, bingcn, and grokipedia paginate |
 | `crawl_results` | No | 0 | Number of top results to crawl for full content; each successful crawl adds 1 credit to the base 1-credit search request |
 | `include_sites` | No | [] | Sites to include |
 | `exclude_sites` | No | [] | Sites to exclude |

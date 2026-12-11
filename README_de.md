@@ -173,7 +173,7 @@ Durchsucht das Web mit Search1API. Die Ergebnisse haben eine zitierfähige Struk
 | `query` | Ja | - | Suchanfrage |
 | `max_results` | Nein | 10 | Anzahl der Ergebnisse |
 | `search_service` | Nein | google | google, bing, bingcn, duckduckgo, yahoo, yandex, x, reddit, github, youtube, arxiv, wechat, bilibili, imdb, wikipedia, grokipedia |
-| `page` | Nein | 1 | Ergebnisseite (1–100); nur bing, bingcn, baidu und grokipedia unterstützen Paginierung |
+| `page` | Nein | 1 | Ergebnisseite (1–100); nur bing, bingcn und grokipedia unterstützen Paginierung |
 | `crawl_results` | Nein | 0 | Anzahl der Top-Ergebnisse, deren vollständiger Inhalt abgerufen wird; jeder erfolgreiche Abruf kostet 1 Credit zusätzlich zur Suchanfrage (Grundpreis 1 Credit) |
 | `include_sites` | Nein | [] | Einzuschließende Websites |
 | `exclude_sites` | Nein | [] | Auszuschließende Websites |

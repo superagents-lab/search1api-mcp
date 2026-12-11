@@ -215,8 +215,10 @@ Ruft Trendthemen beliebter Plattformen ab.
 
 | Parameter | Erforderlich | Standard | Beschreibung |
 |-----------|----------|---------|-------------|
-| `search_service` | Ja | - | github, hackernews |
+| `search_service` | Ja | - | github, hackernews, x |
 | `max_results` | Nein | 10 | Anzahl der Einträge |
+| `country` | Nein | - | nur x: zweistelliger Ländercode wie US, JP oder GB; ohne Angabe weltweit |
+| `woeid` | Nein | - | nur x: Yahoo-WOEID eines Landes oder einer Stadt; hat Vorrang vor `country` |
 
 ### ask
 Agentische Suche: Beschreiben Sie Ihren Bedarf in natürlicher Sprache, und Search1API wählt bis zu fünf Suchmaschinen und einen Zeitraum aus, verwirft themenfremde Ergebnisse und liefert höchstens 10 zitierfähige Ergebnisse, nach Relevanz sortiert. Das Ergebnis enthält außerdem `intent` (verwendete Stichwörter, Suchmaschinen und Zeitfenster) und `errors` (Suchmaschinen, die ausgefallen sind, während andere abgeschlossen wurden). Kostet 5 Credits pro abgeschlossener Anfrage; verwenden Sie `search`, wenn Sie die Suchmaschine bereits kennen.
@@ -301,6 +303,7 @@ Ein Endpunkt benötigt einen der Parameter aus seiner Spalte „Benötigt“. Wi
 | `x` | `post` | `url` oder `id` | - |
 | `x` | `post/replies` | `url` oder `id` | `cursor` |
 | `x` | `post/thread` | `url` oder `id` | - |
+| `x` | `trends` | - | `country`, `woeid` |
 | `instagram` | `profile` | `handle` oder `url` | - |
 | `instagram` | `user/posts` | `handle` oder `url` | `cursor` |
 | `instagram` | `post` | `url` oder `id` | - |

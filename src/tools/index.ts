@@ -312,15 +312,15 @@ export const TRENDING_TOOL: OAuthTool = {
   name: "trending",
   title: "Explore trending topics",
   description:
-    "List currently trending repositories or stories from GitHub or Hacker News when the user asks what is popular now. Returns each item's title, URL, and a short description when the platform provides one.",
+    "List what is trending now: popular repositories on GitHub, stories on Hacker News, or X (Twitter) trending topics for a country or worldwide. Returns each item's title, URL, and a short description when the platform provides one (for X, the topic's category and post count).",
   ...AUTHENTICATED_READ_ONLY_WEB,
   inputSchema: {
     type: "object",
     properties: {
       search_service: {
         type: "string",
-        description: "Where to look: GitHub for popular open-source repositories, Hacker News for stories developers are discussing",
-        enum: ["github", "hackernews"],
+        description: "Where to look: GitHub for popular open-source repositories, Hacker News for stories developers are discussing, X for trending topics and hashtags",
+        enum: ["github", "hackernews", "x"],
         default: "github",
       },
       max_results: {
@@ -329,6 +329,15 @@ export const TRENDING_TOOL: OAuthTool = {
         maximum: 50,
         description: "How many trending items the answer needs, from the top of the list",
         default: 10,
+      },
+      country: {
+        type: "string",
+        description: "x only: two-letter ISO country code such as US, JP or GB; worldwide when omitted",
+      },
+      woeid: {
+        type: "integer",
+        minimum: 1,
+        description: "x only: Yahoo WOEID of a country or city (2459115 is New York); takes precedence over country",
       },
     },
     required: ["search_service"],
@@ -342,9 +351,9 @@ export const TRENDING_TOOL: OAuthTool = {
         items: {
           type: "object",
           properties: {
-            title: { type: "string", description: "Repository name or story headline" },
-            url: { type: "string", format: "uri", description: "Link to the repository or story" },
-            description: { type: "string", description: "Repository summary or story context, when available" },
+            title: { type: "string", description: "Repository name, story headline or X trend" },
+            url: { type: "string", format: "uri", description: "Link to the repository, story or X search for the trend" },
+            description: { type: "string", description: "Repository summary, story context, or an X trend's category and post count, when available" },
           },
           required: ["title", "url"],
         },
@@ -714,6 +723,15 @@ export const SOCIAL_TOOL: OAuthTool = {
       name: {
         ...VERTICAL_TEXT,
         description: "Subreddit name, with or without the r/ prefix, for reddit subreddit",
+      },
+      country: {
+        ...VERTICAL_TEXT,
+        description: "Two-letter ISO country code such as us, jp or gb, for x trends; worldwide when neither country nor woeid is given",
+      },
+      woeid: {
+        type: "integer",
+        minimum: 1,
+        description: "Yahoo WOEID of a country or city (2459115 is New York), for x trends; takes precedence over country",
       },
     },
     required: ["platform", "endpoint"],

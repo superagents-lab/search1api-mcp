@@ -7,9 +7,11 @@ trending on GitHub and Hacker News, then answer with citable sources.
 ## What's inside
 
 - **Search1API connector**: the remote MCP server at
-  `https://mcp.search1api.com/mcp`, with read-only tools `search`,
-  `ask`, `news`, `maps`, `query_dataset`, `crawl`, `deepcrawl`, `sitemap`, `trending`, `screenshot`,
-  `social`, `ecommerce`, and `render_results`.
+  `https://mcp.search1api.com/mcp`. Its tools `search`, `ask`, `news`,
+  `maps`, `query_dataset`, `crawl`, `deepcrawl`, `sitemap`, `trending`,
+  `screenshot`, `social`, `ecommerce`, and `render_results` retrieve public
+  web content. One tool sends data: `send_feedback` submits a feedback report
+  about Search1API (what was tried, what went wrong) to the Search1API team.
 - **`search1api` skill**: tells Claude when to search versus read a link, how
   to tune the number of results, recency, source, and site filters to the
   request, and how to cite sources in the answer.
@@ -32,8 +34,11 @@ When Claude calls a tool, the plugin sends the tool's arguments (your search
 query, filters, or the URL to read) to Search1API at `mcp.search1api.com` over
 HTTPS, authenticated with your Search1API account through OAuth. Search1API
 fetches public web content to answer and charges the request to your account's
-credits. The tools only read public web content; they never post, change, or
-delete anything. The plugin itself runs no local code and stores nothing.
+credits. The retrieval tools fetch public web content and never post, change,
+or delete anything on the sites they read. `send_feedback` is the only tool
+that submits data: it sends the report Claude writes, with your Search1API
+account and its email so the team can reply, to the Search1API team.
+The plugin itself runs no local code and stores nothing.
 
 Privacy policy: https://s1.dev/privacy · Docs:
 https://s1.dev/docs/integrations/mcp · Support: sys@search1api.com

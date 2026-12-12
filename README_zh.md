@@ -245,9 +245,9 @@ npx skills add superagents-lab/search1api-cli
 | `max_results` | 否 | 5 | 返回的事实条数（1-10） |
 
 ### deepcrawl
-一次任务读取同一网站的多个页面，例如整个文档栏目。通过站点地图找到网站的 URL，保留符合路径规则的部分，最多返回 `max_pages` 个页面，作为可引用结果：`title`、`url`，`text` 为页面的 Markdown 内容。结果还包含 `stats`（发现、匹配、因上限略过、成功抓取、失败的数量）、`failed`（无法读取的 URL 及原因）、API 返回的 `message`，以及 `result_url`（包含全部页面完整内容的 JSON 文件）。每个启动的任务消耗 20 积分，不论读取多少页面。
+一次任务读取同一网站的多个页面，例如整个文档栏目。通过站点地图找到网站的 URL，保留符合路径规则的部分，最多返回 `max_pages` 个页面，作为可引用结果：`title`、`url`，`text` 为页面的 Markdown 内容。结果还包含 `stats`（发现、匹配、因上限略过、成功抓取、失败的数量）、`failed`（无法读取的 URL 及原因）、API 返回的 `message`，以及 API 提供的 `result_url`（指向包含全部页面完整内容的 JSON 文件，此字段不一定存在）。每个启动的任务消耗 20 积分，不论读取多少页面。
 
-工具最多等待约 45 秒。如果抓取仍在进行，会返回 `status: "running"` 和 `task_id`；用该 `task_id` 再次调用 `deepcrawl` 即可取回页面，这次调用免费，也不会启动新的抓取。每页文本最多返回 8,000 字符、总计最多 80,000 字符；被截断的页面带有 `metadata.truncated: true`，完整文本见 `result_url`。
+工具最多等待约 45 秒。如果抓取仍在进行，会返回 `status: "running"` 和 `task_id`；用该 `task_id` 再次调用 `deepcrawl` 即可取回页面，这次调用免费，也不会启动新的抓取。每页文本最多返回 8,000 字符、总计最多 80,000 字符；被截断的页面带有 `metadata.truncated: true`，如果返回了 `result_url`，可通过它获取完整文本。
 
 | 参数 | 必需 | 默认值 | 说明 |
 |------|------|--------|------|

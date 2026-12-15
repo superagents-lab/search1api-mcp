@@ -1,8 +1,8 @@
 {
   "name": "search1api",
   "displayName": "Search1API",
-  "version": "0.20.0",
-  "description": "Web search, news, page crawl, sitemap, and trending topics via Search1API.",
+  "version": "0.20.1",
+  "description": "Web search, news, page reading, social media and e-commerce data, maps, screenshots, and trends via Search1API.",
   "author": {
     "name": "Search1API",
     "url": "https://s1.dev"

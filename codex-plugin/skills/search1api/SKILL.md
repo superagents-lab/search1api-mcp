@@ -1,7 +1,7 @@
 ---
 name: search1api
 description: >
-  Multi-engine web research through Search1API. Search general web engines and specialized sources such as GitHub, Reddit, X, arXiv, Wikipedia, YouTube, WeChat, and Bilibili; read pages, find news, explore site links, and answer with cited sources. Use when the user requests web research, a source-specific search, comparison across sources, fact-checking, current news, a URL summary, or GitHub and Hacker News trends.
+  Multi-engine web research and live web data through Search1API. Search general web engines and specialized sources such as GitHub, Reddit, X, arXiv, Wikipedia, YouTube, WeChat, and Bilibili; read or summarize pages, find news, explore site links, and answer with cited sources. Get structured data from social platforms (profiles, posts, comments, transcripts) and online stores (product search, prices, offers, reviews), find places on Google Maps, and take screenshots of pages or X posts. Use when the user requests web research, a source-specific search, comparison across sources, fact-checking, current news, a URL summary, social media or product data, local places, a page or X post image, or GitHub, Hacker News, and X trends.
 ---
 
 # Search1API
@@ -28,7 +28,7 @@ an earlier server version. The host may prefix their names
 | See how a page looks, or get an image of an X post | `screenshot` |
 | Get a profile, post, thread, video, transcript, or comments from a social platform as structured data | `social` |
 | Get product search results, details, offers, or reviews from an online store as structured data | `ecommerce` |
-| See what is popular right now on GitHub or Hacker News | `trending` |
+| See what is popular right now on GitHub, Hacker News, or X | `trending` |
 | Display selected existing sources | `render_results` |
 
 If none of these tools are available, Search1API is not connected yet. Ask
@@ -137,7 +137,8 @@ Don't call every tool with defaults. Match the request:
 yandex, x, reddit, github, youtube, arxiv, wechat, bilibili, imdb, wikipedia,
 grokipedia.
 For `news`: google, bing, duckduckgo, yahoo, hackernews.
-For `trending`: github, hackernews.
+For `trending`: github, hackernews, x (X trends take a `country` code, or
+worldwide when omitted).
 
 ### Credits
 

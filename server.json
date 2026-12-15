@@ -11,12 +11,12 @@
       ]
     }
   ],
-  "description": "Multi-engine web and platform search, news, Google Maps places, page reading, sitemaps, and trends.",
+  "description": "Web search, news, page reading, social media and e-commerce data, maps, screenshots, and trends.",
   "repository": {
     "url": "https://github.com/superagents-lab/search1api-mcp",
     "source": "github"
   },
-  "version": "0.20.0",
+  "version": "0.20.1",
   "remotes": [
     {
       "type": "streamable-http",
@@ -27,7 +27,7 @@
     {
       "registryType": "npm",
       "identifier": "search1api-mcp",
-      "version": "0.20.0",
+      "version": "0.20.1",
       "transport": {
         "type": "stdio"
       },

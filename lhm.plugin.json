@@ -1,16 +1,16 @@
 {
   "identifier": "fatwang2-search1api-mcp",
   "name": "Search1API MCP Server",
-  "version": "0.20.0",
+  "version": "0.20.1",
   "author": "Search1API",
   "authorUrl": "https://github.com/superagents-lab",
   "homepage": "https://github.com/superagents-lab/search1api-mcp",
   "cloudEndpoint": "https://mcp.search1api.com/mcp",
   "category": "web-search",
-  "description": "Official Search1API MCP server for web search, agentic search, news search, page crawling, sitemap discovery, and trending topics. Use the hosted server with OAuth 2.1 or an API key, or run it locally with npm.",
+  "description": "Official Search1API MCP server for web search, agentic search, news search, page reading, sitemap discovery, social media and e-commerce data, Google Maps places, screenshots, and trending topics. Use the hosted server with OAuth 2.1 or an API key, or run it locally with npm.",
   "localizations": [
     {
-      "description": "Search1API 官方 MCP 服务，提供网页搜索、智能搜索、新闻检索、网页抓取、站点地图和热门话题能力。支持通过 OAuth 2.1 或 API Key 使用托管服务，也可通过 npm 本地运行。",
+      "description": "Search1API 官方 MCP 服务，提供网页搜索、智能搜索、新闻检索、网页抓取、站点地图、社交媒体与电商数据、Google 地图地点、网页截图和热门话题能力。支持通过 OAuth 2.1 或 API Key 使用托管服务，也可通过 npm 本地运行。",
       "locale": "zh-CN",
       "name": "Search1API MCP 服务",
       "tags": [

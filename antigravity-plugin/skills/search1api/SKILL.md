@@ -43,7 +43,9 @@ can register at https://s1.dev.
   answer from its text. Don't search first. When you only need one fact or
   section from a long page, pass `highlights` with what you're looking for:
   you get only the passages that answer it, verbatim, which costs far less
-  of your context than the whole page.
+  of your context than the whole page. When the user only wants the gist of
+  a long page, pass `summary: true` (or `summary_prompt` to steer it) for a
+  short summary instead of the page (+2 credits).
 - The user asks a question without a URL → `search` (or `news` for current
   events), then `crawl` the most relevant results when snippets aren't enough.
 - The user asks how a site is organized or what pages it has → `sitemap`.

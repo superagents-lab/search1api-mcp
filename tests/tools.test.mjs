@@ -1415,6 +1415,31 @@ test("crawl sends highlights and returns the passages as text", async (context) 
   });
 });
 
+test("crawl sends summary and returns it as text", async (context) => {
+  const calls = stubFetch(context, {
+    crawlParameters: { url: "https://example.com/blog" },
+    results: { title: "Blog", link: "https://example.com/blog", summary: "Short." },
+  });
+
+  const result = await handleToolCall("crawl", {
+    url: "https://example.com/blog",
+    summary_prompt: " key points ",
+  });
+
+  assert.deepEqual(calls[0].body, {
+    url: "https://example.com/blog",
+    summary: { prompt: "key points" },
+  });
+  assert.equal(result.structuredContent.result.text, "Short.");
+  assert.equal(result.structuredContent.result.summary, "Short.");
+
+  await handleToolCall("crawl", { url: "https://example.com/blog", summary: true, include_content: true });
+  assert.deepEqual(calls[1].body, {
+    url: "https://example.com/blog",
+    summary: { include_content: true },
+  });
+});
+
 test("crawl keeps the whole page in text with include_content or a highlights error", async (context) => {
   const calls = stubFetch(context, {
     crawlParameters: { url: "https://example.com/a" },

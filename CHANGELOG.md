@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.20.0 - 2026-12-15
+
+- `crawl` takes `summary` and `summary_prompt`. With either, the result's `summary` holds a short summary of the page (by default an overview sentence and up to 6 key points; `summary_prompt` says what to focus on and how it should read), and `text` carries it instead of the whole page; `include_content: true` keeps the whole page in `text`. When the summary can't be written, `metadata.summary_error` is set and `text` holds the whole page. +2 credits per page, charged only when a summary is returned. The skill tells agents to use it when the user only wants the gist of a long page.
+
 ## 0.19.0 - 2026-12-11
 
 - New `social` tool (`GET /social/{platform}/{endpoint}`): structured data from X, Instagram, Facebook, TikTok, YouTube and Reddit, such as a profile, a user's posts, a post with its replies, thread or comments, a video with its transcript or comments, a channel, a subreddit, and search inside a platform. Takes `platform`, `endpoint` and the param that endpoint needs (`handle`, `url`, `id`, `query` or `name`), plus `cursor`, `sort`, `time` and `language` where they apply. Costs 1 credit per call, 3 on Instagram.

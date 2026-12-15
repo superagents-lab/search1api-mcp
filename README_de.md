@@ -201,7 +201,9 @@ Extrahiert den Inhalt einer URL.
 |-----------|----------|-------------|
 | `url` | Ja | Abzurufende URL |
 | `highlights` | Nein | Was Sie auf der Seite suchen. Liefert nur die passenden Abschnitte wörtlich und in Seitenreihenfolge in `highlights` (verbunden in `text`) statt der ganzen Seite. +2 Credits pro Seite, nur wenn geliefert |
-| `include_content` | Nein | Mit `highlights` zusätzlich die ganze Seite in `text` |
+| `summary` | Nein | Liefert eine kurze Zusammenfassung der Seite (Überblick + bis zu 6 Kernpunkte) in `summary` (und `text`) statt der ganzen Seite. +2 Credits pro Seite, nur wenn geliefert |
+| `summary_prompt` | Nein | Worauf sich die Zusammenfassung konzentrieren und wie sie lauten soll; aktiviert `summary` |
+| `include_content` | Nein | Mit `highlights` oder `summary` zusätzlich die ganze Seite in `text` |
 
 ### sitemap
 Ruft alle zugehörigen Links einer URL ab.

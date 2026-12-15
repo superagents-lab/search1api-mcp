@@ -204,7 +204,9 @@ Extract content from a URL.
 |-----------|----------|-------------|
 | `url` | Yes | URL to crawl |
 | `highlights` | No | What you need from the page. Returns only the passages that answer it, verbatim and in page order, in `highlights` (joined in `text`) instead of the whole page. +2 credits per page, only when returned |
-| `include_content` | No | With `highlights`, also return the whole page in `text` |
+| `summary` | No | Return a short summary of the page (overview + up to 6 key points) in `summary` (and `text`) instead of the whole page. +2 credits per page, only when returned |
+| `summary_prompt` | No | What the summary should focus on and how it should read; implies `summary` |
+| `include_content` | No | With `highlights` or `summary`, also return the whole page in `text` |
 
 ### sitemap
 Get all related links from a URL.

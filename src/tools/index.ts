@@ -230,7 +230,7 @@ export const CRAWL_TOOL: OAuthTool = {
   name: "crawl",
   title: "Read a web page",
   description:
-    "Read a public web page supplied by the user or returned by search. Returns its title, URL, and main content as text, so you can answer from the full page instead of a snippet. When you only need part of a long page (a price, a date, one section of the docs), pass highlights with what you are looking for: you get only the passages that answer it, copied verbatim in page order, which keeps your context small. Costs 1 credit, plus 2 when highlights are returned.",
+    "Read a public web page supplied by the user or returned by search. Returns its title, URL, and main content as text, so you can answer from the full page instead of a snippet. When you only need part of a long page (a price, a date, one section of the docs), pass highlights with what you are looking for: you get only the passages that answer it, copied verbatim in page order, which keeps your context small. When only the gist of a long page is needed, pass summary (optionally summary_prompt to steer it) to get a short summary instead of the page. Costs 1 credit, plus 2 when highlights are returned and 2 when a summary is returned.",
   ...AUTHENTICATED_READ_ONLY_WEB,
   inputSchema: {
     type: "object",
@@ -246,9 +246,18 @@ export const CRAWL_TOOL: OAuthTool = {
         maxLength: 1000,
         description: "What you need from the page, as a question or phrase. Returns only the passages that answer it instead of the whole page",
       },
+      summary: {
+        type: "boolean",
+        description: "Return a short summary of the page (an overview sentence and up to 6 key points) instead of the whole page",
+      },
+      summary_prompt: {
+        type: "string",
+        maxLength: 4000,
+        description: "What the summary should focus on and how it should read (length, format, language). Implies summary",
+      },
       include_content: {
         type: "boolean",
-        description: "With highlights, also return the whole page in text. Defaults to false",
+        description: "With highlights or summary, also return the whole page in text. Defaults to false",
       },
     },
     required: ["url"],
@@ -265,8 +274,12 @@ export const CRAWL_TOOL: OAuthTool = {
             items: { type: "string" },
             description: "With highlights: the passages that answer the query, verbatim, in page order; empty when nothing on the page is relevant",
           },
+          summary: {
+            type: "string",
+            description: "With summary: a short summary of the page",
+          },
         },
-        description: "The page that was read; text holds its main content, or the highlights joined when only highlights were requested. metadata.highlights_error is set when highlights could not be built, and text then holds the whole page",
+        description: "The page that was read; text holds its main content, or the summary, or the highlights joined, when only those were requested. metadata.highlights_error / metadata.summary_error is set when they could not be built, and text then holds the whole page",
       },
     },
     required: ["result"],

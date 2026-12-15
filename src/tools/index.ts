@@ -839,6 +839,12 @@ export const DEEPCRAWL_TOOL: OAuthTool = {
   description:
     "Read many pages of one website in a single task, such as a documentation section, when the user needs content from across a site rather than one page. Finds the site's URLs through its sitemap, keeps those whose path matches the path rules, and returns up to max_pages pages as citable results with title, URL, and Markdown text, plus page counts and the URLs that failed. Costs 20 credits per started task, however many pages it reads. Waits about 45 seconds; if the crawl is still running, the result holds a task_id, and calling deepcrawl again with that task_id collects the pages at no cost. Use crawl for a single page and sitemap for a list of URLs without their content.",
   ...AUTHENTICATED_READ_ONLY_WEB,
+  // Starting a crawl creates a server-side task and charges 20 credits, so the
+  // call is not read-only even though it never changes the crawled site.
+  annotations: {
+    ...AUTHENTICATED_READ_ONLY_WEB.annotations,
+    readOnlyHint: false,
+  },
   inputSchema: {
     type: "object",
     properties: {

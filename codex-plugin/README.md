@@ -7,7 +7,7 @@ trending on GitHub and Hacker News, then answer with citable sources.
 ## What's inside
 
 - **Search1API MCP server**: the remote server at
-  `https://mcp.search1api.com/mcp`, with read-only tools `search`,
+  `https://mcp.search1api.com/mcp`, with the tools `search`,
   `ask`, `news`, `maps`, `query_dataset`, `crawl`, `deepcrawl`, `sitemap`, `trending`, `screenshot`,
   `social`, `ecommerce`, and `render_results`.
 - **`search1api` skill**: tells Codex when to search versus read a link, how

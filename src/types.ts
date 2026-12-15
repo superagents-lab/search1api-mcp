@@ -144,10 +144,12 @@ export function isValidSearchArgs(args: unknown): args is SearchArgs {
 export interface CrawlResult {
   title: string;
   link: string;
-  /** Left out when highlights were requested, unless include_content is true. */
+  /** Left out when highlights or a summary were requested, unless include_content is true. */
   content?: string;
   highlights?: string[];
   highlights_error?: string;
+  summary?: string;
+  summary_error?: string;
 }
 
 export interface CrawlResponse {
@@ -161,7 +163,11 @@ export interface CrawlArgs {
   url: string;
   /** Query: return only the passages of the page that answer it. */
   highlights?: string;
-  /** With highlights, also return the whole page. */
+  /** Return a short summary of the page instead of the whole page. */
+  summary?: boolean;
+  /** What the summary should focus on and how it should read; implies summary. */
+  summary_prompt?: string;
+  /** With highlights or a summary, also return the whole page. */
   include_content?: boolean;
 }
 
@@ -170,7 +176,7 @@ export function isValidCrawlArgs(args: unknown): args is CrawlArgs {
     return false;
   }
 
-  const { url, highlights, include_content } = args as CrawlArgs;
+  const { url, highlights, include_content, summary, summary_prompt } = args as CrawlArgs;
 
   if (typeof url !== 'string' || url.trim().length === 0) {
     return false;
@@ -179,6 +185,17 @@ export function isValidCrawlArgs(args: unknown): args is CrawlArgs {
   if (
     highlights !== undefined &&
     (typeof highlights !== 'string' || highlights.trim().length === 0 || highlights.length > 1000)
+  ) {
+    return false;
+  }
+
+  if (summary !== undefined && typeof summary !== 'boolean') {
+    return false;
+  }
+
+  if (
+    summary_prompt !== undefined &&
+    (typeof summary_prompt !== 'string' || summary_prompt.length > 4000)
   ) {
     return false;
   }

@@ -19,12 +19,19 @@ export async function handleCrawl(
     throw new ProtocolError(INVALID_PARAMS, "Invalid crawl arguments");
   }
 
-  const { url, highlights, include_content } = args;
+  const { url, highlights, include_content, summary, summary_prompt } = args;
   const body: Record<string, unknown> = { url };
   if (highlights !== undefined) {
     body.highlights = include_content
       ? { query: highlights, include_content: true }
       : { query: highlights };
+  }
+  const prompt = summary_prompt?.trim();
+  if (summary || prompt) {
+    body.summary = {
+      ...(prompt && { prompt }),
+      ...(include_content && { include_content: true }),
+    };
   }
 
   log("Starting crawl for:", url);
@@ -45,11 +52,13 @@ export async function handleCrawl(
       id: page.link || url,
       title: page.title,
       url: page.link || url,
-      text: page.content ?? passages?.join("\n\n") ?? "",
+      text: page.content ?? page.summary ?? passages?.join("\n\n") ?? "",
       ...(passages !== undefined && { highlights: passages }),
+      ...(page.summary !== undefined && { summary: page.summary }),
       metadata: {
         source: "search1api",
         ...(page.highlights_error !== undefined && { highlights_error: page.highlights_error }),
+        ...(page.summary_error !== undefined && { summary_error: page.summary_error }),
       },
     };
     const structuredContent = { result };

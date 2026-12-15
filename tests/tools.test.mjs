@@ -129,7 +129,8 @@ test("serves MCP 2026-07-28 clients over HTTP", async (context) => {
 test("advertises directory-ready metadata and structured outputs", () => {
   for (const tool of ALL_TOOLS) {
     assert.equal(typeof tool.title, "string");
-    assert.equal(tool.annotations?.readOnlyHint, true);
+    // deepcrawl starts a billed server-side task, so it is not read-only.
+    assert.equal(tool.annotations?.readOnlyHint, tool.name !== "deepcrawl");
     assert.equal(tool.annotations?.destructiveHint, false);
     assert.equal(tool.annotations?.openWorldHint, tool.name !== "render_results");
     // Billed tools are not idempotent; only the credit-free renderer is.

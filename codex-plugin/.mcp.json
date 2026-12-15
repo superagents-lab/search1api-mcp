@@ -12,7 +12,12 @@
             "client": {
               "mode": "dcr"
             },
-            "registrationUrl": "https://app.s1.dev/api/auth/oauth2/register"
+            "registrationUrl": "https://app.s1.dev/api/auth/oauth2/register",
+            "authorizationServerBase": "https://app.s1.dev/api/auth",
+            "resource": "https://mcp.search1api.com/mcp",
+            "defaultScopes": [
+              "offline_access"
+            ]
           }
         }
       }

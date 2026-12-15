@@ -16,4 +16,4 @@ export const SERVER_ICONS = [
 
 // Same wording as server.json, advertised in the MCP handshake serverInfo.
 export const SERVER_DESCRIPTION =
-  "Multi-engine web and platform search, news, Google Maps places, page reading, sitemaps, and trends.";
+  "Web search, news, page reading, social media and e-commerce data, maps, screenshots, and trends.";

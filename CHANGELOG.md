@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.20.1 - 2026-12-15
+
+- The Search1API skill (served over MCP as `skill://search1api/SKILL.md` and bundled in the plugins) now says in its description when to use `social`, `ecommerce`, `maps`, `screenshot`, and X trends, and lists `x` among the `trending` sources.
+- Server card, MCP Registry, plugin, and LobeHub descriptions name social media and e-commerce data, Google Maps places, screenshots, and X trends. Claude and Codex plugins 1.6.0.
+
 ## 0.20.0 - 2026-12-15
 
 - `crawl` takes `summary` and `summary_prompt`. With either, the result's `summary` holds a short summary of the page (by default an overview sentence and up to 6 key points; `summary_prompt` says what to focus on and how it should read), and `text` carries it instead of the whole page; `include_content: true` keeps the whole page in `text`. When the summary can't be written, `metadata.summary_error` is set and `text` holds the whole page. +2 credits per page, charged only when a summary is returned. The skill tells agents to use it when the user only wants the gist of a long page.

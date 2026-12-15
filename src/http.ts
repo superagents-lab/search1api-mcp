@@ -388,7 +388,7 @@ export function createHttpApp(options: HttpAppOptions = {}): Search1ApiHttpApp {
         version: PACKAGE_VERSION,
         icons: SERVER_ICONS,
         description:
-          "Remote MCP server for Search1API. Gives AI agents live search across Google, Bing, and platforms such as GitHub, Reddit, X, arXiv, WeChat, and Bilibili, plus news, Google Maps places, full-page reading, site link discovery, and GitHub and Hacker News trends.",
+          "Remote MCP server for Search1API. Gives AI agents live search across Google, Bing, and platforms such as GitHub, Reddit, X, arXiv, WeChat, and Bilibili, plus news, full-page reading and summaries, site link discovery, Google Maps places, structured social media and e-commerce data, page and X post screenshots, and GitHub, Hacker News, and X trends.",
         serverUrl: MCP_RESOURCE,
         tools: ALL_TOOLS.map((tool) => ({
           name: tool.name,

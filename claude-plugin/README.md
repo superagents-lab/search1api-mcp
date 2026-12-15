@@ -1,8 +1,10 @@
 # Search1API for Claude
 
 Give Claude live access to the public web. Search1API lets Claude search the
-web, read full pages, follow the news, explore a site's links, and see what is
-trending on GitHub and Hacker News, then answer with citable sources.
+web, read or summarize full pages, follow the news, explore a site's links,
+find places on Google Maps, get structured data from social platforms and
+online stores, take screenshots of pages or X posts, and see what is trending
+on GitHub, Hacker News, and X, then answer with citable sources.
 
 ## What's inside
 

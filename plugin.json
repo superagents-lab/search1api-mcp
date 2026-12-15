@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "search1api",
-  "version": "0.20.0",
-  "description": "Search1API brings multi-engine search to AI agents, with Google, Bing, DuckDuckGo, Yahoo, and specialized sources including GitHub, Reddit, X, arXiv, Wikipedia, YouTube, WeChat, and Bilibili. Choose sources that fit your task and compare findings across them. Read full pages, search current news, discover site links, and explore GitHub and Hacker News trends. Browse selected results in interactive source cards, with expandable source lists and links to the original pages. Results include source URLs for citation.",
+  "version": "0.20.1",
+  "description": "Search1API brings multi-engine search and live web data to AI agents. Search Google, Bing, DuckDuckGo, Yahoo, and specialized sources including GitHub, Reddit, X, arXiv, Wikipedia, YouTube, WeChat, and Bilibili, and compare findings across them. Read or summarize full pages, search current news, discover site links, and find places on Google Maps. Get structured data from social platforms such as X, Instagram, TikTok, YouTube, and Reddit, and product data from online stores such as Amazon, Walmart, and eBay. Take screenshots of pages or X posts, and explore GitHub, Hacker News, and X trends. Browse selected results in interactive source cards, with expandable source lists and links to the original pages. Results include source URLs for citation.",
   "author": {
     "name": "Search1API",
     "url": "https://s1.dev"

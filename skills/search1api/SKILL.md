@@ -146,8 +146,8 @@ worldwide when omitted).
 
 ### Credits
 
-Each `search` or `news` call costs 1 credit, plus 1 per page when
-`crawl_results` is above 0. Each `crawl` costs 1 credit. Each `ask` costs 5
+Each `news` call costs 1 credit. Each `search` call costs 1 credit, plus 1
+per page when `crawl_results` is above 0. Each `crawl` costs 1 credit. Each `ask` costs 5
 credits. Each `maps` call costs 3 credits per page of up to 20 places. Each
 `query_dataset` call costs 1 credit when `found` is true and nothing otherwise. Each
 `deepcrawl` task costs 20 credits however many pages it reads; checking a

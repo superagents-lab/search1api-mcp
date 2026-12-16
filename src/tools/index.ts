@@ -165,7 +165,7 @@ export const NEWS_TOOL: OAuthTool = {
   name: "news",
   title: "News search",
   description:
-    "Search current news when the user asks about recent events, announcements, or coverage. Returns citable article results with title, URL, snippet, and optional extracted text.",
+    "Search current news when the user asks about recent events, announcements, or coverage. Returns a list of articles with title, URL, publication date when known, and a short snippet, linking to the original publisher.",
   ...AUTHENTICATED_READ_ONLY_WEB,
   inputSchema: {
     type: "object",
@@ -186,12 +186,6 @@ export const NEWS_TOOL: OAuthTool = {
         description: "News engine to use; hackernews returns Hacker News discussions instead of publisher articles",
         default: "bing",
         enum: ["google", "bing", "duckduckgo", "yahoo", "hackernews"],
-      },
-      crawl_results: {
-        type: "number",
-        minimum: 0,
-        description: "Number of top articles to retrieve as full pages. Each successful retrieval adds 1 credit to the base 1-credit news request",
-        default: 0,
       },
       include_sites: {
         type: "array",

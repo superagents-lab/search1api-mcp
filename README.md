@@ -185,14 +185,13 @@ Search the web using Search1API. Results include a citable `id`/`title`/`url` st
 Results carry `published_date` in `metadata` when the engine exposes one; `github` results add `kind`, `stars`, `language`, and `num_comments`.
 
 ### news
-Search for news articles. `hackernews` results link to the discussion thread and add `story_url`, `points`, and `num_comments` to `metadata`.
+Search for news articles. Results carry the title, URL, date and snippet; read an article with `crawl`. `hackernews` results link to the discussion thread and add `story_url`, `points`, and `num_comments` to `metadata`.
 
 | Parameter | Required | Default | Description |
 |-----------|----------|---------|-------------|
 | `query` | Yes | - | Search query |
 | `max_results` | No | 10 | Number of results |
 | `search_service` | No | bing | google, bing, duckduckgo, yahoo, hackernews |
-| `crawl_results` | No | 0 | Number of top results to crawl for full content; each successful crawl adds 1 credit to the base 1-credit news request |
 | `include_sites` | No | [] | Sites to include |
 | `exclude_sites` | No | [] | Sites to exclude |
 | `time_range` | No | - | day, week, month, year |

@@ -1,7 +1,7 @@
 {
   "name": "search1api",
-  "version": "1.6.0",
-  "description": "Search1API brings multi-engine search and live web data to AI agents. Search Google, Bing, DuckDuckGo, Yahoo, and specialized sources including GitHub, Reddit, X, arXiv, Wikipedia, YouTube, WeChat, and Bilibili, and compare findings across them. Read or summarize full pages, search current news, discover site links, and find places on Google Maps. Get structured data from social platforms such as X, Instagram, TikTok, YouTube, and Reddit, and product data from online stores such as Amazon, Walmart, and eBay. Take screenshots of pages or X posts, and explore GitHub, Hacker News, and X trends. Browse selected results in interactive source cards, with expandable source lists and links to the original pages. Results include source URLs for citation.",
+  "version": "1.7.0",
+  "description": "Search1API gives ChatGPT live data from social media, online stores and the web. Pull profiles, posts, comments, videos and transcripts from X, Instagram, Facebook, TikTok, YouTube and Reddit. Get product search results, prices, offers and reviews from Amazon, Walmart, eBay, Etsy, Google Shopping and more. Search Google, Bing, DuckDuckGo and specialized sources such as Reddit, GitHub, X, arXiv, Wikipedia and YouTube, and compare findings across them. Read any page your way: the full text, only the passages that answer your question, or a short summary. See what is trending on X, GitHub and Hacker News, find places on Google Maps, and take screenshots of pages or X posts. Every answer comes with source links for citation, and selected results can be browsed as interactive source cards.",
   "author": {
     "name": "Search1API",
     "url": "https://s1.dev"
@@ -12,9 +12,12 @@
   "keywords": [
     "search",
     "web",
+    "social media",
+    "ecommerce",
+    "reddit",
     "research",
-    "news",
     "crawl",
+    "summary",
     "citations",
     "multi-engine"
   ],
@@ -22,21 +25,19 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Search1API",
-    "shortDescription": "Live web access for AI agents",
-    "longDescription": "Search1API brings multi-engine search and live web data to AI agents. Search Google, Bing, DuckDuckGo, Yahoo, and specialized sources including GitHub, Reddit, X, arXiv, Wikipedia, YouTube, WeChat, and Bilibili, and compare findings across them. Read or summarize full pages, search current news, discover site links, and find places on Google Maps. Get structured data from social platforms such as X, Instagram, TikTok, YouTube, and Reddit, and product data from online stores such as Amazon, Walmart, and eBay. Take screenshots of pages or X posts, and explore GitHub, Hacker News, and X trends. Browse selected results in interactive source cards, with expandable source lists and links to the original pages. Results include source URLs for citation.",
+    "shortDescription": "Web, social and shopping data",
+    "longDescription": "Search1API gives ChatGPT live data from social media, online stores and the web. Pull profiles, posts, comments, videos and transcripts from X, Instagram, Facebook, TikTok, YouTube and Reddit. Get product search results, prices, offers and reviews from Amazon, Walmart, eBay, Etsy, Google Shopping and more. Search Google, Bing, DuckDuckGo and specialized sources such as Reddit, GitHub, X, arXiv, Wikipedia and YouTube, and compare findings across them. Read any page your way: the full text, only the passages that answer your question, or a short summary. See what is trending on X, GitHub and Hacker News, find places on Google Maps, and take screenshots of pages or X posts. Every answer comes with source links for citation, and selected results can be browsed as interactive source cards.",
     "developerName": "Search1API",
     "category": "Productivity",
     "capabilities": [
-      "Multi-engine web search",
-      "Developer and community research",
-      "News search",
-      "Web page retrieval",
-      "Site link discovery",
       "Social media data",
       "E-commerce product data",
+      "Google and Reddit search",
+      "Page highlights and summaries",
+      "X, GitHub and Hacker News trends",
       "Google Maps places",
       "Page and X post screenshots",
-      "Trending topics",
+      "Cited sources",
       "Interactive source cards"
     ],
     "websiteURL": "https://s1.dev",
@@ -45,7 +46,7 @@
     "defaultPrompt": [
       "Research the latest on a topic and cite sources.",
       "Read this URL and summarize the key points.",
-      "Find this week's news about a company."
+      "Compare reviews of this product on Amazon and Walmart."
     ],
     "brandColor": "#007BFF",
     "composerIcon": "./assets/icon.png",

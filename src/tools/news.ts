@@ -23,9 +23,12 @@ export async function handleNews(
   log("Processing news search with query:", (args as NewsArgs).query);
 
   try {
+    // news returns links and snippets only, never full articles: a
+    // crawl_results value from an older client is dropped. Read a page with crawl.
+    const { crawl_results: _ignored, ...request } = args as NewsArgs;
     const response = await makeRequest<NewsResponse>(
       API_CONFIG.ENDPOINTS.NEWS,
-      args,
+      request,
       apiKey
     );
     
@@ -33,7 +36,7 @@ export async function handleNews(
       id: result.link,
       title: result.title,
       url: result.link,
-      text: result.content || result.snippet,
+      text: result.snippet,
       metadata: resultMetadata(result),
     }));
     const structuredContent = { results };

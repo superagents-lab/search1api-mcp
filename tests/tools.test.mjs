@@ -1926,6 +1926,19 @@ test("news remains readable over MCP without UI capabilities and retains optiona
   assert.equal(response.structuredContent.results[1].text, "Second story");
 });
 
+test("news returns links and snippets, never full articles", async (context) => {
+  const calls = stubFetch(context, {
+    results: [
+      { title: "Story", link: "https://example.com/news/1", snippet: "Short snippet", content: "Whole article text" },
+    ],
+  });
+  const news = ALL_TOOLS.find((tool) => tool.name === "news");
+  assert.equal("crawl_results" in news.inputSchema.properties, false);
+  const result = await handleToolCall("news", { query: "MCP", crawl_results: 5 });
+  assert.equal("crawl_results" in calls[0].body, false);
+  assert.equal(result.structuredContent.results[0].text, "Short snippet");
+});
+
 test("search accepts new engines and pagination and keeps source fields", async (context) => {
   const calls = stubFetch(context, {
     searchParameters: { query: "bun", search_service: "github", max_results: 1 },

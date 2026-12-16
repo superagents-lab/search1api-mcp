@@ -29,7 +29,8 @@
     "sync:manifest": "npm run build && node scripts/sync-lobe-manifest.mjs",
     "sync:versions": "node scripts/sync-versions.mjs",
     "version": "node scripts/sync-versions.mjs && git add server.json lhm.plugin.json plugin.json .cursor-plugin/plugin.json antigravity-plugin/plugin.json",
-    "sync:skills": "node scripts/sync-skills.mjs"
+    "sync:skills": "node scripts/sync-skills.mjs",
+    "build:chatgpt-zip": "node scripts/build-chatgpt-zip.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/node": "^2.0.0",

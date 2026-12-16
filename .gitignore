@@ -24,3 +24,6 @@ run.sh
 # Built MCP Apps view (npm run build in ui/)
 ui/dist/
 .test-no-ui-*/
+
+# ChatGPT plugin ZIP
+dist/

@@ -1,6 +1,6 @@
 {
   "name": "search1api",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Search1API brings live data from social media, online stores and the web to your AI assistant. Pull profiles, posts, comments, videos and transcripts from X, Instagram, Facebook, TikTok, YouTube and Reddit. Get product search results, prices, offers and reviews from Amazon, Walmart, eBay, Etsy, Google Shopping and more. Search Google, Bing, DuckDuckGo and specialized sources such as Reddit, GitHub, X, arXiv, Wikipedia and YouTube, and compare findings across them. Read any page your way: the full text, only the passages that answer your question, or a short summary. See what is trending on X, GitHub and Hacker News, find places on Google Maps, and take screenshots of pages or X posts. Every answer comes with source links for citation, and selected results can be browsed as interactive source cards.",
   "author": {
     "name": "Search1API",
@@ -41,7 +41,7 @@
       "Interactive source cards"
     ],
     "websiteURL": "https://s1.dev",
-    "privacyPolicyURL": "https://s1.dev/privacy",
+    "privacyPolicyURL": "https://blog.s1.dev/pages/privacy",
     "termsOfServiceURL": "https://blog.s1.dev/pages/terms",
     "defaultPrompt": [
       "Research the latest on a topic and cite sources.",

@@ -1,0 +1,1 @@
+Privacy policy link now points to the full Privacy Policy instead of its summary page. Listing leads with social media and e-commerce data, page highlights and summaries; the skill falls back to available tools when a tool is not published. No change to the MCP server URL or authentication.

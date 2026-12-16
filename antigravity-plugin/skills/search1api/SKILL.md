@@ -1,7 +1,7 @@
 ---
 name: search1api
 description: >
-  Multi-engine web research and live web data through Search1API. Search general web engines and specialized sources such as GitHub, Reddit, X, arXiv, Wikipedia, YouTube, WeChat, and Bilibili; read or summarize pages, find news, explore site links, and answer with cited sources. Get structured data from social platforms (profiles, posts, comments, transcripts) and online stores (product search, prices, offers, reviews), find places on Google Maps, and take screenshots of pages or X posts. Use when the user requests web research, a source-specific search, comparison across sources, fact-checking, current news, a URL summary, social media or product data, local places, a page or X post image, or GitHub, Hacker News, and X trends.
+  Live data from social media, online stores, and the web through Search1API. Get structured data from social platforms such as X, Instagram, Facebook, TikTok, YouTube, and Reddit (profiles, posts, comments, videos, transcripts) and from online stores such as Amazon, Walmart, and eBay (product search, prices, offers, reviews). Search general web engines and specialized sources such as GitHub, Reddit, X, arXiv, Wikipedia, YouTube, WeChat, and Bilibili; read pages in full, as only the passages that answer a question, or as a short summary; find news, explore site links, and answer with cited sources. Find places on Google Maps and take screenshots of pages or X posts. Use when the user requests social media or product data, web research, a source-specific search, comparison across sources, fact-checking, current news, a URL summary, local places, a page or X post image, or GitHub, Hacker News, and X trends.
 ---
 
 # Search1API
@@ -53,7 +53,9 @@ can register at https://s1.dev.
   docs", "summarize this blog's posts") → `deepcrawl`, narrowed with
   `include_paths` and `max_pages`. If it returns `status: "running"`, call
   `deepcrawl` again with only its `task_id`; that check is free. For one or
-  two pages, `crawl` them instead.
+  two pages, `crawl` them instead. If `deepcrawl` is not available in this
+  host, `crawl` the most relevant pages one by one, using `sitemap` to find
+  them.
 - The user asks where something is, wants nearby options, or needs a list of
   local businesses → `maps`; `crawl` a place's website for more detail.
 - The question falls in a verified dataset (`gta6`: GTA 6 gameplay, such as
@@ -120,6 +122,8 @@ Don't call every tool with defaults. Match the request:
 - **User asks for a number** ("find 10 articles") → set `max_results` to it.
 - **Recency** ("latest", "this week", "today") → `time_range: "day"`,
   `"week"`, or `"month"`. For breaking news use `news` with `time_range: "day"`.
+  If `news` is not available in this host, use `search` with the same
+  `time_range` instead.
 - **Source intent** ("on Reddit", "GitHub repos", "papers", "videos") → set
   `search_service` to `reddit`, `github`, `arxiv`, `youtube`, and so on. Leave
   it unset otherwise.

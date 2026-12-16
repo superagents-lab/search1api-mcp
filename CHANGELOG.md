@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The skill's description leads with social media and e-commerce data and mentions reading pages as highlights or a summary. When a host doesn't expose `news` or `deepcrawl`, the skill tells agents to use `search` with `time_range`, or `crawl` pages one by one.
+- Codex plugin listing (1.7.0) leads with social media and e-commerce data, page highlights and summaries; subtitle "Web, social and shopping data". Claude plugin 1.7.0.
+
 ## 0.20.1 - 2026-12-15
 
 - The Search1API skill (served over MCP as `skill://search1api/SKILL.md` and bundled in the plugins) now says in its description when to use `social`, `ecommerce`, `maps`, `screenshot`, and X trends, and lists `x` among the `trending` sources.

@@ -1,7 +1,7 @@
 {
   "name": "search1api",
   "displayName": "Search1API",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Search1API brings multi-engine search and live web data to AI agents. Search Google, Bing, DuckDuckGo, Yahoo, and specialized sources including GitHub, Reddit, X, arXiv, Wikipedia, YouTube, WeChat, and Bilibili, and compare findings across them. Read or summarize full pages, search current news, discover site links, and find places on Google Maps. Get structured data from social platforms such as X, Instagram, TikTok, YouTube, and Reddit, and product data from online stores such as Amazon, Walmart, and eBay. Take screenshots of pages or X posts, and explore GitHub, Hacker News, and X trends. Browse selected results in interactive source cards, with expandable source lists and links to the original pages. Results include source URLs for citation.",
   "author": {
     "name": "Search1API",

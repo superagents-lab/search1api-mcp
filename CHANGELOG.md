@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `npm run build:chatgpt-zip` builds the ChatGPT plugin upload from `codex-plugin/` (see `chatgpt-plugin/README.md`); CI keeps it as the `chatgpt-plugin-zip` artifact. Codex plugin 1.7.1 links the full Privacy Policy.
 - The skill's description leads with social media and e-commerce data and mentions reading pages as highlights or a summary. When a host doesn't expose `news` or `deepcrawl`, the skill tells agents to use `search` with `time_range`, or `crawl` pages one by one.
 - Codex plugin listing (1.7.0) leads with social media and e-commerce data, page highlights and summaries; subtitle "Web, social and shopping data". Claude plugin 1.7.0.
 

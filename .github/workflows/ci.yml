@@ -29,3 +29,11 @@ jobs:
       - name: Verify package contents
         if: matrix.node-version == 22
         run: npm pack --dry-run
+      - name: Build ChatGPT plugin ZIP
+        if: matrix.node-version == 22
+        run: npm run build:chatgpt-zip
+      - uses: actions/upload-artifact@v4
+        if: matrix.node-version == 22
+        with:
+          name: chatgpt-plugin-zip
+          path: dist/search1api-chatgpt-plugin-*.zip

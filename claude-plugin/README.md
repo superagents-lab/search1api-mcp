@@ -42,6 +42,11 @@ that submits data: it sends the report Claude writes, with your Search1API
 account and its email so the team can reply, to the Search1API team.
 The plugin itself runs no local code and stores nothing.
 
+When you ask `crawl` for a summary or highlights, a third-party language
+model writes them: currently DeepSeek V4.1 Flash, called by Search1API through
+Cloudflare AI Gateway. The other tools return search results, page text, and
+structured data without a model writing them.
+
 Privacy policy: https://s1.dev/privacy · Docs:
 https://s1.dev/docs/integrations/mcp · Support: sys@search1api.com
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- New skill `find-customers`, served over MCP as `skill://find-customers/SKILL.md`: finds people on Reddit and X asking for what the user sells. It builds a short product profile from the user's site, writes buyer-language queries, searches with `social` and `search`, reads the promising threads, and returns leads scored 0-100 with a reason and the community's self-promotion rule. About 20-30 credits a run; it never posts or messages for the user.
 - `news` no longer takes `crawl_results` and always returns article links with snippets, never full article text (a `crawl_results` value from an older client is ignored). Read an article with `crawl`.
 - `npm run build:chatgpt-zip` builds the ChatGPT plugin upload from `codex-plugin/` (see `chatgpt-plugin/README.md`); CI keeps it as the `chatgpt-plugin-zip` artifact. Codex plugin 1.7.1 links the full Privacy Policy.
 - The skill's description leads with social media and e-commerce data and mentions reading pages as highlights or a summary. When a host doesn't expose `news` or `deepcrawl`, the skill tells agents to use `search` with `time_range`, or `crawl` pages one by one.

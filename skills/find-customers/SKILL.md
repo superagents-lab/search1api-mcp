@@ -56,7 +56,9 @@ Keep each query to 2-6 words. Long queries return almost nothing on Reddit.
 
 - **Reddit**: `social` with `platform: "reddit"`, `endpoint: "search"`, and the
   query. Leave `sort` and `time` unset (relevance order) and filter by date
-  yourself from `created_at`. A second useful pass is `search` with
+  yourself from `created_at`. If you do sort by `new` or set `time`, join
+  the words with AND (`search AND API AND tavily`): Reddit otherwise matches
+  posts that contain any one word. A second useful pass is `search` with
   `search_service: "reddit"` and `time_range: "month"`, which surfaces threads
   Google ranks.
 - **X**: `social` with `platform: "x"`, `endpoint: "search"`, and 2-4 of the

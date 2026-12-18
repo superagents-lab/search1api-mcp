@@ -9,7 +9,7 @@ import { syncSkills } from "../scripts/sync-skills.mjs";
 const { createMcpServer, unauthenticatedCredential } = await import("../build/server.js");
 
 const SOURCE = readFileSync(new URL("../skills/search1api/SKILL.md", import.meta.url), "utf8");
-const FIND_CUSTOMERS = readFileSync(new URL("../skills/find-customers/SKILL.md", import.meta.url), "utf8");
+const LEAD_RADAR = readFileSync(new URL("../skills/lead-radar/SKILL.md", import.meta.url), "utf8");
 
 async function connect(context) {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -45,7 +45,7 @@ test("serves the Search1API skill over the Skills extension", async (context) =>
   );
   assert.deepEqual(
     list.skills.map((skill) => skill.uri).sort(),
-    ["skill://find-customers/SKILL.md", "skill://search1api/SKILL.md"]
+    ["skill://lead-radar/SKILL.md", "skill://search1api/SKILL.md"]
   );
   const skill = list.skills.find((entry) => entry.frontmatter.name === "search1api");
   assert.equal(skill.uri, "skill://search1api/SKILL.md");
@@ -55,23 +55,23 @@ test("serves the Search1API skill over the Skills extension", async (context) =>
   assert.equal(read.contents[0].text, SOURCE);
 });
 
-test("serves the find-customers skill over the Skills extension", async (context) => {
+test("serves the lead-radar skill over the Skills extension", async (context) => {
   const client = await connect(context);
   const list = await client.request(
     { method: "skills/list", params: {} },
     z.object({ skills: z.array(z.any()) }).loose()
   );
-  const skill = list.skills.find((entry) => entry.frontmatter.name === "find-customers");
+  const skill = list.skills.find((entry) => entry.frontmatter.name === "lead-radar");
   assert.ok(skill, JSON.stringify(list.skills));
-  assert.equal(skill.uri, "skill://find-customers/SKILL.md");
+  assert.equal(skill.uri, "skill://lead-radar/SKILL.md");
   assert.match(skill.frontmatter.description, /Reddit and X/);
 
   const read = await client.readResource({ uri: skill.uri });
-  assert.equal(read.contents[0].text, FIND_CUSTOMERS);
+  assert.equal(read.contents[0].text, LEAD_RADAR);
 });
 
 test("the served skills name no single client", () => {
-  for (const text of [SOURCE, FIND_CUSTOMERS]) {
+  for (const text of [SOURCE, LEAD_RADAR]) {
     assert.doesNotMatch(text, /this plugin|Connectors\*\* tab|Antigravity|Codex/);
     assert.doesNotMatch(text, /\bs1 (login|balance|search)\b/);
   }

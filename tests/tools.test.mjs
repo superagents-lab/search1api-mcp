@@ -2252,7 +2252,7 @@ test("the READMEs list every social and ecommerce endpoint in the catalog", () =
 test("nothing public names a data vendor", () => {
   const vendors = /scraping\s?dog|rapid\s?api|rapidmine|fxtwitter|scrape\s?creators|social\s?crawl|getanyapi/i;
   assert.doesNotMatch(JSON.stringify(ALL_TOOLS), vendors);
-  for (const file of ["README.md", "README_zh.md", "README_de.md", "CHANGELOG.md", "skills/search1api/SKILL.md", "skills/find-customers/SKILL.md"]) {
+  for (const file of ["README.md", "README_zh.md", "README_de.md", "CHANGELOG.md", "skills/search1api/SKILL.md", "skills/lead-radar/SKILL.md"]) {
     assert.doesNotMatch(readFileSync(new URL(`../${file}`, import.meta.url), "utf8"), vendors, file);
   }
   for (const file of ["verticals.js", "verticals-catalog.js"]) {

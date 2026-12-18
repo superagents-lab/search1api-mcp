@@ -1,10 +1,10 @@
 ---
-name: find-customers
+name: lead-radar
 description: >
   Find people on Reddit and X who are asking, right now, for what the user sells: recommendation requests, complaints about a competitor, "alternative to" posts. Builds a short product profile from the user's site, searches Reddit and X through Search1API, reads the promising threads, and returns a ranked list of leads, each with a 0-100 score, the reason it fits, and whether the community allows self-promotion. Use when the user wants to find customers, leads, or buyer-intent conversations for a product, or asks where people are asking for a tool like theirs.
 ---
 
-# Find customers on Reddit and X
+# Lead Radar: find customers on Reddit and X
 
 Find public posts where real people ask for what the user sells, score them,
 and hand back a short list the user can act on. You find and explain; the user
@@ -35,7 +35,7 @@ alternatives" and take the 3-5 names that come up most.
 
 Write the profile in 5 lines (product, problem, buyer, price, competitors) and
 show it to the user. If they correct it, use their version. If the user has a
-`find-customers/profile.md` from an earlier run, read it instead and skip this
+`lead-radar/profile.md` from an earlier run, read it instead and skip this
 step.
 
 ## 2. Write the queries
@@ -109,8 +109,8 @@ Then one line with the totals: queries run, posts read, leads found, and
 credits used. If fewer than 3 leads came back, say so and suggest which
 queries to change rather than padding the list.
 
-If the user can save files, write `find-customers/profile.md` and append the
-leads to `find-customers/leads.csv` (url, platform, date, score, reason,
+If the user can save files, write `lead-radar/profile.md` and append the
+leads to `lead-radar/leads.csv` (url, platform, date, score, reason,
 status) so the next run skips posts already seen.
 
 ## If the user wants to reply

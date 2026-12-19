@@ -101,7 +101,7 @@ values present in the connected tool's schema.
 ## Search or ask?
 
 - You know the engine and keywords (a plain web lookup, "on Reddit", "GitHub
-  repos") → `search`. It costs 1 credit and returns that engine's ranking.
+  repos") → `search`. It costs 1 credit per 10 results returned and returns that engine's ranking.
 - A question that spans communities or sources and would require several
   searches ("what are developers saying about X this month", "recent papers and
   discussion on Y") → use `ask`, if available, with the user's request in natural
@@ -146,8 +146,8 @@ worldwide when omitted).
 
 ### Credits
 
-Each `news` call costs 1 credit. Each `search` call costs 1 credit, plus 1
-per page when `crawl_results` is above 0. Each `crawl` costs 1 credit. Each `ask` costs 5
+Each `search` and `news` call costs 1 credit per 10 results returned (1 for up to
+10, 5 at most), plus 1 per page when `crawl_results` is above 0. Each `crawl` costs 1 credit. Each `ask` costs 5
 credits. Each `maps` call costs 3 credits per page of up to 20 places. Each
 `query_dataset` call costs 1 credit when `found` is true and nothing otherwise. Each
 `deepcrawl` task costs 20 credits however many pages it reads; checking a

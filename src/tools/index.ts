@@ -125,7 +125,7 @@ export const SEARCH_TOOL: OAuthTool = {
       crawl_results: {
         type: "number",
         minimum: 0,
-        description: "How many top results to also read in full, so their text holds the whole page instead of a snippet. Each successful page retrieval adds 1 credit to the base 1-credit search request",
+        description: "How many top results to also read in full, so their text holds the whole page instead of a snippet. Each successful page retrieval adds 1 credit to the search's own cost of 1 credit per 10 results returned",
         default: 0,
       },
       include_sites: {

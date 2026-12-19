@@ -1,0 +1,63 @@
+name: Publish Claude plugin
+
+# The Claude plugin directory reads claude-plugin/ from the claude-plugin-release
+# branch, not from main, so everyday pushes to main don't create a new plugin
+# version (each version is reviewed again, and one refusal blocks later ones
+# until an appeal). This workflow moves claude-plugin-release to main when the
+# package.json version changes (a release), and when run by hand for a
+# plugin-only change between releases.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - package.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-claude-plugin
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    env:
+      BRANCH: claude-plugin-release
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check whether to publish
+        id: check
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if ! git ls-remote --exit-code --heads origin "$BRANCH" > /dev/null; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          before="$(git show "$BEFORE:package.json" | node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')"
+          now="$(node -p 'require("./package.json").version')"
+          if [[ "$before" == "$now" ]]; then
+            echo "package.json version unchanged ($now); not publishing"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "package.json version $before -> $now; publishing"
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Move claude-plugin-release to this commit
+        if: steps.check.outputs.publish == 'true'
+        run: |
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          echo "Published $(git rev-parse --short HEAD) to $BRANCH ($(node -p 'require("./claude-plugin/.claude-plugin/plugin.json").version'))" >> "$GITHUB_STEP_SUMMARY"

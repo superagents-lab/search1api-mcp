@@ -143,6 +143,16 @@
               "month",
               "year"
             ]
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "description": "For a specific window (e.g. 2026-12-05): drop results dated before this UTC day, YYYY-MM-DD. Use instead of time_range"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Drop results dated after this UTC day, YYYY-MM-DD (inclusive). Use with start_date instead of time_range"
           }
         },
         "required": [
@@ -271,6 +281,16 @@
               "month",
               "year"
             ]
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "description": "For a specific window (e.g. 2026-12-05): drop articles dated before this UTC day, YYYY-MM-DD. Use instead of time_range"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Drop articles dated after this UTC day, YYYY-MM-DD (inclusive). Use with start_date instead of time_range"
           }
         },
         "required": [

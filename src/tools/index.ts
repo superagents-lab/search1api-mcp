@@ -149,6 +149,16 @@ export const SEARCH_TOOL: OAuthTool = {
         description: "Restrict results to those published recently, for time-sensitive questions; leave unset for evergreen topics",
         enum: ["day", "week", "month", "year"],
       },
+      start_date: {
+        type: "string",
+        format: "date",
+        description: "For a specific window (e.g. 2026-12-05): drop results dated before this UTC day, YYYY-MM-DD. Use instead of time_range",
+      },
+      end_date: {
+        type: "string",
+        format: "date",
+        description: "Drop results dated after this UTC day, YYYY-MM-DD (inclusive). Use with start_date instead of time_range",
+      },
     },
     required: ["query"],
   },
@@ -207,6 +217,16 @@ export const NEWS_TOOL: OAuthTool = {
         type: "string",
         description: "Only return articles published within this window; use day for breaking news",
         enum: ["day", "week", "month", "year"],
+      },
+      start_date: {
+        type: "string",
+        format: "date",
+        description: "For a specific window (e.g. 2026-12-05): drop articles dated before this UTC day, YYYY-MM-DD. Use instead of time_range",
+      },
+      end_date: {
+        type: "string",
+        format: "date",
+        description: "Drop articles dated after this UTC day, YYYY-MM-DD (inclusive). Use with start_date instead of time_range",
       },
     },
     required: ["query"],

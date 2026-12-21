@@ -82,6 +82,8 @@ export interface SearchArgs {
   include_sites?: string[];
   exclude_sites?: string[];
   time_range?: TimeRange;
+  start_date?: string;
+  end_date?: string;
 }
 
 export function isValidSearchArgs(args: unknown): args is SearchArgs {
@@ -137,6 +139,11 @@ export function isValidSearchArgs(args: unknown): args is SearchArgs {
       return false;
     }
   }
+
+  // Format and range are checked by the API, which explains a bad value.
+  const { start_date, end_date } = args as { start_date?: unknown; end_date?: unknown };
+  if (start_date !== undefined && typeof start_date !== 'string') return false;
+  if (end_date !== undefined && typeof end_date !== 'string') return false;
 
   return true;
 }
@@ -249,6 +256,8 @@ export interface NewsArgs {
   include_sites?: string[];
   exclude_sites?: string[];
   time_range?: TimeRange;
+  start_date?: string;
+  end_date?: string;
 }
 
 export function isValidNewsArgs(args: unknown): args is NewsArgs {
@@ -299,6 +308,11 @@ export function isValidNewsArgs(args: unknown): args is NewsArgs {
       return false;
     }
   }
+
+  // Format and range are checked by the API, which explains a bad value.
+  const { start_date, end_date } = args as { start_date?: unknown; end_date?: unknown };
+  if (start_date !== undefined && typeof start_date !== 'string') return false;
+  if (end_date !== undefined && typeof end_date !== 'string') return false;
 
   return true;
 }

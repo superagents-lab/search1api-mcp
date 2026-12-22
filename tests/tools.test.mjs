@@ -2399,6 +2399,8 @@ test("the catalog lists every endpoint with the params it needs and reads", () =
     "x post/thread": "url | id",
     "x trends": "country, woeid",
     "instagram profile": "handle | url",
+    "instagram reels/search": "query, cursor",
+    "instagram search": "query",
     "instagram user/posts": "handle | url, cursor",
     "instagram post": "url | id",
     "instagram post/comments": "url | id",

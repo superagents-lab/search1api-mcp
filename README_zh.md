@@ -302,6 +302,8 @@ npx skills add superagents-lab/search1api-cli
 | `x` | `post/replies` | `url` 或 `id` | `cursor` |
 | `x` | `post/thread` | `url` 或 `id` | - |
 | `x` | `trends` | - | `country`、`woeid` |
+| `instagram` | `search` | `query` | - |
+| `instagram` | `reels/search` | `query` | `cursor` |
 | `instagram` | `profile` | `handle` 或 `url` | - |
 | `instagram` | `user/posts` | `handle` 或 `url` | `cursor` |
 | `instagram` | `post` | `url` 或 `id` | - |

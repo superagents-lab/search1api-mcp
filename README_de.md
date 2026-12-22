@@ -306,6 +306,8 @@ Ein Endpunkt benötigt einen der Parameter aus seiner Spalte „Benötigt“. Wi
 | `x` | `post/replies` | `url` oder `id` | `cursor` |
 | `x` | `post/thread` | `url` oder `id` | - |
 | `x` | `trends` | - | `country`, `woeid` |
+| `instagram` | `search` | `query` | - |
+| `instagram` | `reels/search` | `query` | `cursor` |
 | `instagram` | `profile` | `handle` oder `url` | - |
 | `instagram` | `user/posts` | `handle` oder `url` | `cursor` |
 | `instagram` | `post` | `url` oder `id` | - |

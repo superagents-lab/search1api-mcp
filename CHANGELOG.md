@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `social` reddit `search` takes `time` with any `sort`, not only `top`.
 - `social` adds Instagram `search` (accounts by name or username, one page) and `reels/search` (reels by keyword, with `cursor`), 3 credits like every Instagram call.
 - New skill `lead-radar` (Lead Radar), served over MCP as `skill://lead-radar/SKILL.md`: finds people on Reddit and X asking for what the user sells. It builds a short product profile from the user's site, writes buyer-language queries, searches with `social` and `search`, reads the promising threads, and returns leads scored 0-100 with a reason and the community's self-promotion rule. About 20-30 credits a run; it never posts or messages for the user.
 - `news` no longer takes `crawl_results` and always returns article links with snippets, never full article text (a `crawl_results` value from an older client is ignored). Read an article with `crawl`.

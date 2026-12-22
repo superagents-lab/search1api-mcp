@@ -1390,7 +1390,7 @@
               "year",
               "all"
             ],
-            "description": "Time window. youtube search: day, week, month or year. reddit search and subreddit: any value, applied to sort top (sent without sort it selects top)"
+            "description": "Time window. youtube search: day, week, month or year. reddit search: any value, with any sort (sent without sort it selects top). reddit subreddit: any value, applied to sort top (sent without sort it selects top)"
           },
           "language": {
             "type": "string",

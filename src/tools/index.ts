@@ -721,7 +721,7 @@ export const SOCIAL_TOOL: OAuthTool = {
       time: {
         type: "string",
         enum: [...VERTICAL_CHOICES.time],
-        description: "Time window. youtube search: day, week, month or year. reddit search and subreddit: any value, applied to sort top (sent without sort it selects top)",
+        description: "Time window. youtube search: day, week, month or year. reddit search: any value, with any sort (sent without sort it selects top). reddit subreddit: any value, applied to sort top (sent without sort it selects top)",
       },
       language: {
         ...VERTICAL_TEXT,

@@ -700,7 +700,7 @@ export const SOCIAL_TOOL: OAuthTool = {
       },
       url: {
         ...VERTICAL_TEXT,
-        description: "Public URL of the profile, page, post, video, channel, subreddit or thread on that platform; full URLs, not short links",
+        description: "Public URL of the profile, page, post, video, channel, subreddit or thread on that platform; full URLs, not short links, except TikTok share links (vm.tiktok.com, vt.tiktok.com, tiktok.com/t/)",
       },
       id: {
         ...VERTICAL_TEXT,

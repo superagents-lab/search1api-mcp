@@ -144,6 +144,8 @@ export function isValidSearchArgs(args: unknown): args is SearchArgs {
 export interface CrawlResult {
   title: string;
   link: string;
+  /** The URL the page was read from, after redirects and short-link resolution. */
+  final_url?: string;
   /** Left out when highlights or a summary were requested, unless include_content is true. */
   content?: string;
   highlights?: string[];

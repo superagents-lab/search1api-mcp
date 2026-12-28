@@ -288,7 +288,7 @@ Get structured data from social media platforms: X, Instagram, Facebook, TikTok,
 | `platform` | Yes | x, instagram, facebook, tiktok, youtube, reddit |
 | `endpoint` | Yes | One of the platform's endpoints from the table below |
 | `handle` | No | Account handle or username, with or without a leading @; the page username for facebook. On tiktok `video` it is the author's username and only goes with `id` |
-| `url` | No | Public URL of the profile, page, post, video, channel, subreddit or thread; full URLs, not short links |
+| `url` | No | Public URL of the profile, page, post, video, channel, subreddit or thread; full URLs, not short links, except TikTok share links (vm.tiktok.com, vt.tiktok.com, tiktok.com/t/) |
 | `id` | No | The platform's id of the object: an X post id, an Instagram shortcode, a numeric Facebook page id, a TikTok video id, or a YouTube video or channel id |
 | `query` | No | Keywords, for a search endpoint |
 | `cursor` | No | `pagination.next_cursor` of the previous page, to get the next one. On youtube `video/comments`, a comment's `replies_cursor` lists its replies |

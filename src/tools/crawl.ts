@@ -48,10 +48,13 @@ export async function handleCrawl(
 
     const page = response.results;
     const passages = page.highlights;
+    // final_url is where the request ended up, e.g. the full video URL of a
+    // TikTok or Google Maps share short link; fall back to the link sent.
+    const pageUrl = page.final_url || page.link || url;
     const result = {
-      id: page.link || url,
+      id: pageUrl,
       title: page.title,
-      url: page.link || url,
+      url: pageUrl,
       text: page.content ?? page.summary ?? passages?.join("\n\n") ?? "",
       ...(passages !== undefined && { highlights: passages }),
       ...(page.summary !== undefined && { summary: page.summary }),

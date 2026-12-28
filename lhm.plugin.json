@@ -1358,7 +1358,7 @@
           "url": {
             "type": "string",
             "maxLength": 2048,
-            "description": "Public URL of the profile, page, post, video, channel, subreddit or thread on that platform; full URLs, not short links"
+            "description": "Public URL of the profile, page, post, video, channel, subreddit or thread on that platform; full URLs, not short links, except TikTok share links (vm.tiktok.com, vt.tiktok.com, tiktok.com/t/)"
           },
           "id": {
             "type": "string",

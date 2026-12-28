@@ -1416,6 +1416,23 @@ test("crawl sends highlights and returns the passages as text", async (context) 
   });
 });
 
+test("crawl reports the final URL of a short link", async (context) => {
+  stubFetch(context, {
+    crawlParameters: { url: "https://vm.tiktok.com/ZGdVS6keA/" },
+    results: {
+      title: "kai on TikTok",
+      link: "https://vm.tiktok.com/ZGdVS6keA/",
+      final_url: "https://www.tiktok.com/@kai788289/video/7696317212755266829",
+      content: "Video page",
+    },
+  });
+
+  const result = await handleToolCall("crawl", { url: "https://vm.tiktok.com/ZGdVS6keA/" });
+
+  assert.equal(result.structuredContent.result.url, "https://www.tiktok.com/@kai788289/video/7696317212755266829");
+  assert.equal(result.structuredContent.result.id, "https://www.tiktok.com/@kai788289/video/7696317212755266829");
+});
+
 test("crawl sends summary and returns it as text", async (context) => {
   const calls = stubFetch(context, {
     crawlParameters: { url: "https://example.com/blog" },
